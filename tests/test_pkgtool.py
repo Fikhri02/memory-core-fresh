@@ -1,4 +1,4 @@
-"""Tests for import-package/scripts — pkgformat, pkgclean, pkgstate and the pkgtool CLI. Stdlib only."""
+"""Tests for package/scripts — pkgformat, pkgclean, pkgstate and the pkgtool CLI. Stdlib only."""
 
 import json
 import subprocess
@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-SCRIPTS = REPO / "plugins" / "violet-skills" / "skills" / "import-package" / "scripts"
+SCRIPTS = REPO / "plugins" / "violet-skills" / "skills" / "package" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(REPO / "mcp-spike"))
 

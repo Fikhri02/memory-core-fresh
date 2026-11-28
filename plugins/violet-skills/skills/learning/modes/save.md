@@ -1,16 +1,8 @@
----
-name: save-learning
-description: "MUST use when user says 'save learning'. Records a study session on a learning topic: ticks the objectives you confirm, writes concept notes, adds new concepts at shaky, appends the dated log, and asks before closing a module or the topic. Bare 'save' belongs to save-memory, which suggests this skill instead of running it."
----
-
 # Save Learning — Skill Plugin
+
+_Mode `save` of the `learning` skill (formerly the `save-learning` skill). Paths are relative to the memory root._
+
 _Records what you studied: objectives met, concepts learned, and the log._
-
-## Activation
-
-When this skill activates, output:
-
-`"_(save-learning activates)_"`
 
 ## Context Guard
 
@@ -48,7 +40,7 @@ already loaded.
 - [ ] For each concept studied: write or update `Notes/{concept}.md` from
       `learning/_template/note.md`. Updates are additive — never delete what a note already says
 - [ ] Each note's **Check yourself** gets 2–3 questions whose answers are in the note. These are
-      what `continue-learning` asks later
+      what the `continue` mode asks later
 - [ ] A concept learned for the first time: set its `Progress.md` row to `shaky` with today's date.
       If the concept has no row, add one: `| {concept} | M{n} | shaky | {today} | Notes/{concept}.md |`
 - [ ] Never change an existing rating here — ratings change only through confirmed quizzes

@@ -847,73 +847,126 @@ skills:
   # ---------------------------------------------------------------------------
   save-project-management:
     description: >
-      MUST use when user says 'save project' or 'save project management'.
-      Auto-suggest after any session where project-related work was done —
-      feature implementation, project-management file changes, commits,
-      component/design updates, or an investigation. Appends the session record
-      to the active project's Timeline.md, and routes durable findings into the
-      Feature Overviews and ecosystem notes where they will be read again.
-    tier: always_active
-    level: 5
+      MUST use when user says 'save project' or 'save project management'. Auto-suggest after
+      any session where project-related work was done (feature implementation,
+      project-management file changes, commits, component/design updates, or an investigation).
+      Appends the session record to the active project's Timeline.md, and routes durable
+      findings into the Feature Overviews and ecosystem notes they belong in. Bare 'save'
+      belongs to save-memory. Also use when user says 'sync git', 'update from git', 'sync
+      development', or after a merge, pull, or new branch: the sync-git mode reads the branch's
+      new commits, attributes them by author, appends them to the feature Log and project
+      Timeline, and proposes — never applies — task and completion updates.
+    tier: on_demand
+    level: 6
     triggers:
-      explicit: ["save project", "save project management"]
+      explicit: ["save project", "save project management", "sync git", "update from git", "sync development"]
       passive: on_project_work_detected
     activation_message: "_(save-project-management activates)_"
-    protocol:
-      - step: 1
-        action: check
-        description: "Review the conversation for project work — if none, say so and stop"
-      - step: 2
-        action: check
-        target: main/ram/{device}.md
-        description: "Identify the active project; ask if ambiguous or if several were worked on"
-      - step: 3
-        action: read
-        target: "project-management/{name}/Timeline.md"
-        description: "Locate the timeline — if missing, warn and stop; never create it silently"
-      - step: 4
-        action: parse
-        description: >
-          Summarise the session into flat verb-first bullets (max 10) covering project
-          management changes, code changes, and investigation findings with the notes/ file.
-          Then classify each bullet: log (the act itself — commits, hashes, what was run,
-          what was decided) stays timeline-only; durable state (a fact still true after the
-          session closes — a constraint, trap, behaviour, capability, key file, environment
-          gotcha) also goes to step 5
-      - step: 5
-        action: write
-        target: "project-management/{name}/Features/{Feature}/Overview.md"
-        description: >
-          File every durable bullet where it will be read again, then report it. Feature
-          behaviour, constraints and traps go to the Overview's Constraints; a file that
-          matters goes to its Key files table; a real new sub-capability gets its own
-          section. Divergence between ecosystem members goes to
-          ecosystem/{slug}/features/{feature}.md; anything changing how members relate goes
-          to ecosystem/{slug}/map.md Cross-Project Rules; project-wide facts go to
-          General.md or Components.md. Additive only — never rewrite or delete existing
-          content. Also scan the previous two timeline entries for feature work that never
-          reached an Overview, and offer to backfill
-      - step: "5a"
-        action: write
-        target: "learning/{topic}/Notes/{concept}.md"
-        description: >
-          If a learning/*/Projects.md links this project, ask once whether any durable bullets
-          should become topic notes; write only the picked ones (additive). A planned concept
-          at — moves to shaky with today's date; a new concept gets a row at shaky. Rated rows
-          are never changed. Never copy automatically
-      - step: 6
-        action: write
-        target: "project-management/{name}/Timeline.md"
-        description: >
-          Append to today's ## YYYY-MM-DD section if it exists, else add a new section
-          following the ordering the file already uses — end of file if its headers run
-          oldest-first, top if newest-first
-      - step: 7
-        action: confirm
-        description: >
-          Report: 'Saved {project-name} — timeline updated, {N} file(s) updated', listing
-          every documentation file touched and what went into each
+    commands:
+      save:
+        triggers: ["save project", "save project management"]
+        protocol:
+          - step: 1
+            action: check
+            description: "Review the conversation for project work — if none, say so and stop"
+          - step: 2
+            action: check
+            target: main/ram/{device}.md
+            description: "Identify the active project; ask if ambiguous or if several were worked on"
+          - step: 3
+            action: read
+            target: "project-management/{name}/Timeline.md"
+            description: "Locate the timeline — if missing, warn and stop; never create it silently"
+          - step: 4
+            action: parse
+            description: >
+              Summarise the session into flat verb-first bullets (max 10) covering project
+              management changes, code changes, and investigation findings with the notes/ file.
+              Then classify each bullet: log (the act itself — commits, hashes, what was run,
+              what was decided) stays timeline-only; durable state (a fact still true after the
+              session closes — a constraint, trap, behaviour, capability, key file, environment
+              gotcha) also goes to step 5
+          - step: 5
+            action: write
+            target: "project-management/{name}/Features/{Feature}/Overview.md"
+            description: >
+              File every durable bullet where it will be read again, then report it. Feature
+              behaviour, constraints and traps go to the Overview's Constraints; a file that
+              matters goes to its Key files table; a real new sub-capability gets its own
+              section. Divergence between ecosystem members goes to
+              ecosystem/{slug}/features/{feature}.md; anything changing how members relate goes
+              to ecosystem/{slug}/map.md Cross-Project Rules; project-wide facts go to
+              General.md or Components.md. Additive only — never rewrite or delete existing
+              content. Also scan the previous two timeline entries for feature work that never
+              reached an Overview, and offer to backfill
+          - step: "5a"
+            action: write
+            target: "learning/{topic}/Notes/{concept}.md"
+            description: >
+              If a learning/*/Projects.md links this project, ask once whether any durable bullets
+              should become topic notes; write only the picked ones (additive). A planned concept
+              at — moves to shaky with today's date; a new concept gets a row at shaky. Rated rows
+              are never changed. Never copy automatically
+          - step: 6
+            action: write
+            target: "project-management/{name}/Timeline.md"
+            description: >
+              Append to today's ## YYYY-MM-DD section if it exists, else add a new section
+              following the ordering the file already uses — end of file if its headers run
+              oldest-first, top if newest-first
+          - step: 7
+            action: confirm
+            description: >
+              Report: 'Saved {project-name} — timeline updated, {N} file(s) updated', listing
+              every documentation file touched and what went into each
+      sync-git:
+        triggers: ["sync git", "update from git", "sync development"]
+        protocol:
+          - step: 1
+            action: check
+            description: "Confirm the working directory is a git repo; record origin url and path"
+          - step: 2
+            action: search
+            target: "project-management/*/General.md"
+            description: >
+              Match the repo against each Repositories table — origin first, device/paths.md local path as fallback.
+              Several matches: ask. No match: report and stop, never scaffold a project
+          - step: 3
+            action: search
+            target: "project-management/{project}/**/Development/*.md"
+            description: >
+              Find the feature whose **Branch** field matches git branch --show-current. Unmapped
+              branch: offer feature creation, Timeline-only sync, or skip
+          - step: 4
+            action: read
+            description: >
+              Watermark = most recent 'Synced to <sha>' row in the feature's ## Log; otherwise the
+              merge-base with main
+          - step: 5
+            action: parse
+            description: >
+              git log <watermark>..HEAD --no-merges. Attribute each commit by its Author: trailer when
+              present, else the git author name. Count merge commits separately
+          - step: 6
+            action: write
+            target: "project-management/{project}/**/{feature}.md"
+            description: "Append one ## Log row recording the new watermark sha, commit count and authors"
+          - step: 7
+            action: write
+            target: "project-management/{project}/Timeline.md"
+            description: >
+              One bullet per commit under today's date, each attributed. The 10-bullet cap in
+              save-project-management does not apply — that governs session summaries, this is a commit log
+          - step: 8
+            action: ask
+            description: >
+              Propose only: tasks that look done, feature ready to move to Completed/, branch merged
+              into main, backlog items cleared. Nothing is applied without an explicit yes
+          - step: 9
+            action: confirm
+            description: "Report project, feature, commit count, authors, rows written and proposals raised"
     rules:
+      # save mode (formerly save-project-management)
       - "Only run if project work actually happened — no empty entries"
       - "Keep bullets brief: one line, verb-first, no sub-bullets"
       - "Append to today's section if it exists; never overwrite existing entries"
@@ -923,10 +976,19 @@ skills:
       - "Documentation edits are additive; contradictions are surfaced to the user, never resolved silently"
       - "Not everything is durable — an exploration with no ratified direction stays in notes/ and the timeline"
       - "Never create a Features/ entry here — that is document-project's job"
+      # sync-git mode (formerly sync-git)
+      - "Read-only on the code repo — never commit, stage, checkout, pull, or edit code"
+      - "Never check a task checkbox or move a feature to Completed/ on its own"
+      - "Never create project or feature entries for branches that are not the user's"
+      - "Timeline and Log writes are append-only"
+      - "The watermark advances only after a successful write, so a failed sync is safe to re-run"
+      - "Attribution prefers the Author: trailer, falls back to the git author name; never guess"
+      - "Merge commits are skipped and counted, not listed"
     level_history:
       3: "Timeline only. Durable findings stayed in the dated log and never reached the feature documentation"
       4: "Step 4 classifies log vs durable state, step 5 files the durable half into the Overviews, ecosystem notes and map, and step 6 stopped forcing newest-first timeline ordering"
       5: "Current behaviour: step 5a offers durable findings to learning topics that link this project, writing only the picked ones"
+      6: "Absorbs sync-git as a mode (2026-11-28); protocols unchanged"
 
   # ---------------------------------------------------------------------------
   analyze-component:
@@ -962,151 +1024,82 @@ skills:
   # ---------------------------------------------------------------------------
   delegate-task:
     description: >
-      Use when user says 'delegate task', 'assign task to', or 'give task to
-      [name]', or otherwise wants to create a task for another agent or team
-      member to pick up later.
+      Use when user says 'delegate task', 'delegate-task', 'assign task to', 'give task to
+      [name]', or wants to create a task for another agent or team member to pick up later; and
+      when a user or agent says 'pick up task', 'pick-up-task', 'what's my task', 'check my
+      tasks' or 'what do I need to do', or an agent wants the latest delegated task assigned to
+      it.
     tier: on_demand
-    level: 1
+    level: 2
     triggers:
-      explicit: ["delegate task", "delegate-task", "assign task to", "give task to"]
+      explicit: ["delegate task", "delegate-task", "assign task to", "give task to", "pick up task", "pick-up-task", "what's my task", "check my tasks", "what do I need to do"]
       passive: null
     activation_message: "_(delegate-task activates)_"
-    protocol:
-      - step: 1
-        action: ask
-        description: "Gather assignee, task name, one-paragraph overview, task list, rules, and any skills needed"
-      - step: 2
-        action: resolve_name
-        target: "delegate-task/Timeline/{YYYY}/{YYYY-MM-DD}/"
-        description: "Task number = count of .md files already in today's folder + 1; slugify the task name"
-      - step: 3
-        action: write
-        target: "delegate-task/Timeline/{YYYY}/{YYYY-MM-DD}/{no} - {name}.md"
-        description: "Write the task file with Assignee, Delegated date, Status: Pending, Overview, Task List, Rules, Skills"
+    commands:
+      delegate:
+        triggers: ["delegate task", "delegate-task", "assign task to", "give task to"]
+        protocol:
+          - step: 1
+            action: ask
+            description: "Gather assignee, task name, one-paragraph overview, task list, rules, and any skills needed"
+          - step: 2
+            action: resolve_name
+            target: "delegate-task/Timeline/{YYYY}/{YYYY-MM-DD}/"
+            description: "Task number = count of .md files already in today's folder + 1; slugify the task name"
+          - step: 3
+            action: write
+            target: "delegate-task/Timeline/{YYYY}/{YYYY-MM-DD}/{no} - {name}.md"
+            description: "Write the task file with Assignee, Delegated date, Status: Pending, Overview, Task List, Rules, Skills"
+      pick-up:
+        triggers: ["pick up task", "pick-up-task", "what's my task", "check my tasks", "what do I need to do"]
+        protocol:
+          - step: 1
+            action: resolve_name
+            description: "Identify the assignee from context, or ask"
+          - step: 2
+            action: scan
+            target: "delegate-task/Timeline/"
+            description: >
+              Walk year folders then date folders newest-first; match **Assignee:**
+              case-insensitively; find the first file with Status: Pending
+          - step: 3
+            action: read
+            description: "Present task name, delegated date, overview, unchecked items only, rules, and skills"
+          - step: 4
+            action: ask
+            description: "Ask whether to start; when all items are checked, ask before setting Status: Completed"
     rules:
+      # delegate mode (formerly delegate-task)
       - "Never create the task file without confirming with the user first"
       - "Always show the full file content for review before writing"
       - "Task numbers are per-day — count only files in that date folder"
       - "Keep the Skills section minimal — just enough for the assignee to act without ambiguity"
-    level_history:
-      1: "Current behaviour, as described in the protocol and rules above"
-
-  # ---------------------------------------------------------------------------
-  pick-up-task:
-    description: >
-      Use when user or agent says 'pick up task', "what's my task", 'check my
-      tasks', or 'what do I need to do' — finds the latest delegated task
-      assigned to them and loads its context.
-    tier: on_demand
-    level: 1
-    triggers:
-      explicit: ["pick up task", "pick-up-task", "what's my task", "check my tasks", "what do I need to do"]
-      passive: null
-    activation_message: "_(pick-up-task activates)_"
-    protocol:
-      - step: 1
-        action: resolve_name
-        description: "Identify the assignee from context, or ask"
-      - step: 2
-        action: scan
-        target: "delegate-task/Timeline/"
-        description: >
-          Walk year folders then date folders newest-first; match **Assignee:**
-          case-insensitively; find the first file with Status: Pending
-      - step: 3
-        action: read
-        description: "Present task name, delegated date, overview, unchecked items only, rules, and skills"
-      - step: 4
-        action: ask
-        description: "Ask whether to start; when all items are checked, ask before setting Status: Completed"
-    rules:
+      # pick-up mode (formerly pick-up-task)
       - "Never assume an assignee — always confirm if ambiguous"
       - "Show only unchecked tasks when presenting a pending task"
       - "Do not auto-mark complete — always ask first"
       - "Walk date folders newest-first to surface the most recent task"
     level_history:
       1: "Current behaviour, as described in the protocol and rules above"
+      2: "Absorbs pick-up-task as a mode (2026-11-28); protocols unchanged"
 
-  # ---------------------------------------------------------------------------
-  sync-git:
-    description: >
-      Use when user says 'sync git', 'update from git', 'sync development', or
-      after a merge, pull, or new branch. Reads the commits on the current branch
-      since the last sync, attributes them by author, appends them to the
-      feature's Log and the project Timeline, and proposes — never applies —
-      task and completion updates.
-    tier: on_demand
-    level: 1
-    triggers:
-      explicit: ["sync git", "update from git", "sync development"]
-      passive: on_unsynced_commits_detected
-    activation_message: "_(sync-git activates)_"
-    protocol:
-      - step: 1
-        action: check
-        description: "Confirm the working directory is a git repo; record origin url and path"
-      - step: 2
-        action: search
-        target: "project-management/*/General.md"
-        description: >
-          Match the repo against each Repositories table — origin first, device/paths.md local path as fallback.
-          Several matches: ask. No match: report and stop, never scaffold a project
-      - step: 3
-        action: search
-        target: "project-management/{project}/**/Development/*.md"
-        description: >
-          Find the feature whose **Branch** field matches git branch --show-current. Unmapped
-          branch: offer feature creation, Timeline-only sync, or skip
-      - step: 4
-        action: read
-        description: >
-          Watermark = most recent 'Synced to <sha>' row in the feature's ## Log; otherwise the
-          merge-base with main
-      - step: 5
-        action: parse
-        description: >
-          git log <watermark>..HEAD --no-merges. Attribute each commit by its Author: trailer when
-          present, else the git author name. Count merge commits separately
-      - step: 6
-        action: write
-        target: "project-management/{project}/**/{feature}.md"
-        description: "Append one ## Log row recording the new watermark sha, commit count and authors"
-      - step: 7
-        action: write
-        target: "project-management/{project}/Timeline.md"
-        description: >
-          One bullet per commit under today's date, each attributed. The 10-bullet cap in
-          save-project-management does not apply — that governs session summaries, this is a commit log
-      - step: 8
-        action: ask
-        description: >
-          Propose only: tasks that look done, feature ready to move to Completed/, branch merged
-          into main, backlog items cleared. Nothing is applied without an explicit yes
-      - step: 9
-        action: confirm
-        description: "Report project, feature, commit count, authors, rows written and proposals raised"
-    rules:
-      - "Read-only on the code repo — never commit, stage, checkout, pull, or edit code"
-      - "Never check a task checkbox or move a feature to Completed/ on its own"
-      - "Never create project or feature entries for branches that are not the user's"
-      - "Timeline and Log writes are append-only"
-      - "The watermark advances only after a successful write, so a failed sync is safe to re-run"
-      - "Attribution prefers the Author: trailer, falls back to the git author name; never guess"
-      - "Merge commits are skipped and counted, not listed"
-    level_history:
-      1: "Current behaviour, as described in the protocol and rules above"
+
 
   # ---------------------------------------------------------------------------
   manage-ecosystem:
     description: >
-      Use when user says 'new ecosystem', 'add to ecosystem', 'edit ecosystem',
-      'remove from ecosystem', or 'list ecosystems'. Maintains ecosystem/{slug}/map.md —
-      the map of which projects belong together, how they relate, and which
-      domains span several of them.
+      Use when user says 'new ecosystem', 'add to ecosystem', 'edit ecosystem', 'remove from
+      ecosystem', or 'list ecosystems'; and when user says 'document feature [X] across
+      [ecosystem]', 'document ecosystem feature', or 'document shared domain'. Maintains
+      ecosystem/{slug}/map.md — which projects belong together, how they relate, which domains
+      span several — and documents one feature across every member: reconnaissance per member,
+      one cross-repo note under ecosystem/{slug}/features/, and repo-scoped Overviews in each
+      member. Also suggested when a project is documented or a feature is created under a
+      shared domain.
     tier: on_demand
-    level: 1
+    level: 2
     triggers:
-      explicit: ["new ecosystem", "add to ecosystem", "edit ecosystem", "remove from ecosystem", "list ecosystems"]
+      explicit: ["new ecosystem", "add to ecosystem", "edit ecosystem", "remove from ecosystem", "list ecosystems", "document feature", "document ecosystem feature", "document shared domain"]
       passive: on_project_documented_or_shared_domain_feature
     activation_message: "_(manage-ecosystem activates)_"
     commands:
@@ -1164,38 +1157,6 @@ skills:
             action: read
             target: "ecosystem/*/map.md"
             description: "Label, member count, shared-domain count, updated date; flag over 180 days as stale"
-    cross_project_check:
-      when: "A feature is created or amended under component C of project P"
-      steps:
-        - "Find the ecosystem whose Members table contains P — if none, stay silent"
-        - "Match C against the Shared Domains section, case-insensitive substring both ways"
-        - "On a match surface once: the label, the sibling members, and the deep note link"
-        - "Also surface any Cross-Project Rules naming C or a matched member"
-      never: "Never block and never edit — this is a warning, not a gate"
-    rules:
-      - "A map, not a manual — one line per relation and per domain; depth belongs in a linked notes/ file"
-      - "Never restate a location General.md already holds; only undocumented outsiders carry an inline path"
-      - "Enrolment is always explicit — never infer membership from git remotes or import graphs"
-      - "Always confirm the full draft before writing a new ecosystem file"
-      - "Bump updated: on every change so health_check can flag stale maps"
-      - "A project may belong to more than one ecosystem, but say so — it usually means the grouping is wrong"
-    level_history:
-      1: "Current behaviour, as described in the protocol and rules above"
-
-  # ---------------------------------------------------------------------------
-  document-ecosystem-feature:
-    description: >
-      Use when user says 'document feature [X] across [ecosystem]', 'document ecosystem
-      feature', or 'document shared domain'. Documents one feature across every member of
-      an ecosystem — reconnaissance per member, one cross-repo note under
-      ecosystem/{slug}/features/, and repo-scoped Overviews in each member project.
-    tier: on_demand
-    level: 1
-    triggers:
-      explicit: ["document feature", "document ecosystem feature", "document shared domain"]
-      passive: on_shared_domain_without_note
-    activation_message: "_(document-ecosystem-feature activates)_"
-    commands:
       document:
         triggers: ["document ecosystem feature", "document shared domain"]
         protocol:
@@ -1240,7 +1201,23 @@ skills:
             action: write
             target: "ecosystem/{slug}/map.md"
             description: "Shared Domains entry with Deep note, Relations, Cross-Project Rules; bump updated:"
+    cross_project_check:
+      when: "A feature is created or amended under component C of project P"
+      steps:
+        - "Find the ecosystem whose Members table contains P — if none, stay silent"
+        - "Match C against the Shared Domains section, case-insensitive substring both ways"
+        - "On a match surface once: the label, the sibling members, and the deep note link"
+        - "Also surface any Cross-Project Rules naming C or a matched member"
+      never: "Never block and never edit — this is a warning, not a gate"
     rules:
+      # map mode (formerly manage-ecosystem)
+      - "A map, not a manual — one line per relation and per domain; depth belongs in a linked notes/ file"
+      - "Never restate a location General.md already holds; only undocumented outsiders carry an inline path"
+      - "Enrolment is always explicit — never infer membership from git remotes or import graphs"
+      - "Always confirm the full draft before writing a new ecosystem file"
+      - "Bump updated: on every change so health_check can flag stale maps"
+      - "A project may belong to more than one ecosystem, but say so — it usually means the grouping is wrong"
+      # feature mode (formerly document-ecosystem-feature)
       - "Membership comes from the Members table — never inferred from paths, remotes, or imports"
       - "Non-participation is a finding, recorded in non_members with its evidence"
       - "The note owns cross-repo depth; the per-project Overview stays repo-scoped"
@@ -1249,47 +1226,81 @@ skills:
       - "A required section with nothing in it says so as a finding — never pad with '-'"
       - "Never mark work Completed — status is the user's call"
     level_history:
-      1: "Base: ecosystem-scoped feature documentation with participation as a recorded finding"
+      1: "Current behaviour, as described in the protocol and rules above"
+      2: "Absorbs document-ecosystem-feature as a mode (2026-11-28); protocols unchanged"
+
 
   # ---------------------------------------------------------------------------
-  export-package:
+  package:
     description: >
-      Use when user says 'export [name]', 'package [name]', 'export my profile',
-      'package feature [X]' or 'export feature [X]'. Packages a project, an ecosystem,
-      one ecosystem feature, or the companion profile into one labelled file under
-      migrations/out/ — for yourself (self) or someone else (share, personal data
-      stripped) — and records it in the local migration ledger.
+      Use when user says 'export [name]', 'package [name]', 'export project [name]', 'export
+      ecosystem [name]', 'export my profile', 'package feature [X]', 'export feature [X]',
+      'package ecosystem feature', 'export ecosystem feature'; or 'import [name]', 'unpackage
+      [name]', 'import migration', 'import feature [X]', 'unpackage feature [X]', 'unpackage
+      ecosystem feature', drops a .pkg.md into migrations/in/, or asks 'migration log' / 'list
+      migrations'. Export packages a project, an ecosystem, one ecosystem feature or the
+      companion profile into one labelled file under migrations/out/ (for yourself, or shared
+      with personal data stripped); import reads the label and places it, asking before
+      anything is overwritten, and records both in the local migration ledger.
     tier: on_demand
     level: 1
     triggers:
-      explicit: ["export", "package", "export my profile", "package feature", "export feature", "package ecosystem feature", "export ecosystem feature"]
-      passive: none
-    activation_message: "_(export-package activates)_"
-    protocol:
-      - step: 1
-        action: resolve
-        description: >
-          Resolve the kind from the name — project, ecosystem, feature, or profile. One
-          match is used and announced; several or none asks. Never guess
-      - step: 2
-        action: ask
-        description: "Ask the audience: self (another machine of yours) or share (someone else). No default"
-      - step: 3
-        action: collect
-        target: "migrations/.staging/{id}/"
-        description: >
-          Follow import-package/kinds/{kind}.md Export — collect: stage files, strip machine-bound
-          data with pkgtool strip, and for share run pkgtool scan
-      - step: 4
-        action: ask
-        description: >
-          Show the manifest — files, everything stripped and why, gaps, scan hits for share. Wait;
-          nothing is written before it is confirmed
-      - step: 5
-        action: write
-        target: "migrations/out/{id}.v{n}.pkg.md"
-        description: "pkgtool pack, then pkgtool log --dir out --result written; delete staging"
+      explicit: ["export", "package", "export my profile", "package feature", "export feature", "package ecosystem feature", "export ecosystem feature", "import", "unpackage", "import migration", "import feature", "unpackage feature", "unpackage ecosystem feature", "migration log", "list migrations"]
+      passive: on_pending_package_in_migrations_in
+    activation_message: "_(package activates)_"
+    commands:
+      export:
+        triggers: ["export", "package", "export my profile", "package feature", "export feature", "package ecosystem feature", "export ecosystem feature"]
+        protocol:
+          - step: 1
+            action: resolve
+            description: >
+              Resolve the kind from the name — project, ecosystem, feature, or profile. One
+              match is used and announced; several or none asks. Never guess
+          - step: 2
+            action: ask
+            description: "Ask the audience: self (another machine of yours) or share (someone else). No default"
+          - step: 3
+            action: collect
+            target: "migrations/.staging/{id}/"
+            description: >
+              Follow package/kinds/{kind}.md Export — collect: stage files, strip machine-bound
+              data with pkgtool strip, and for share run pkgtool scan
+          - step: 4
+            action: ask
+            description: >
+              Show the manifest — files, everything stripped and why, gaps, scan hits for share. Wait;
+              nothing is written before it is confirmed
+          - step: 5
+            action: write
+            target: "migrations/out/{id}.v{n}.pkg.md"
+            description: "pkgtool pack, then pkgtool log --dir out --result written; delete staging"
+      import:
+        triggers: ["import", "unpackage", "import migration", "import feature", "unpackage feature", "unpackage ecosystem feature", "migration log", "list migrations"]
+        protocol:
+          - step: 1
+            action: check
+            description: >
+              Locate the package; pkgtool validate. A malformed package is refused whole and logged
+              as refused. Read package/kinds/{kind}.md
+          - step: 2
+            action: ask
+            description: >
+              Self package: confirm this is the user's own install, showing source_install; if not,
+              offer a share import with personal sections skipped
+          - step: 3
+            action: ask
+            description: >
+              Resolve targets and renames, run pkgtool plan (not for feature), show every action,
+              conflict, rename and absence. Wait
+          - step: 4
+            action: write
+            description: >
+              Follow the kind file's Import — place; resolve each conflict with the user; pkgtool record
+              only written or unchanged targets; move the package to migrations/applied/; pkgtool log
+              --dir in with applied, no-op, partial or conflict-resolved
     rules:
+      # export mode (formerly export-package)
       - "The kind is resolved, never guessed; the audience is asked every time"
       - "Nothing is written before the manifest is confirmed"
       - "Exports are never overwritten — each is a new version file"
@@ -1297,46 +1308,7 @@ skills:
       - "brain/, notes/, learning/, career/ and context/ never travel"
       - "Never package an undocumented feature"
       - "Every export is a row in migrations/ledger.md (local, git-ignored)"
-    level_history:
-      1: "Base: four kinds, self/share audience, versioned exports, pkgtool packing, local ledger. Replaces package-ecosystem-feature"
-
-  # ---------------------------------------------------------------------------
-  import-package:
-    description: >
-      Use when user says 'import [name]', 'unpackage [name]', 'import migration',
-      'import feature [X]', 'unpackage feature [X]', or 'migration log'. Reads a
-      package's kind and audience label and places a project, an ecosystem, a feature
-      or the profile into this memory-core — asking before writing, never overwriting
-      local edits — and records it in the local migration ledger.
-    tier: on_demand
-    level: 1
-    triggers:
-      explicit: ["import", "unpackage", "import migration", "import feature", "unpackage feature", "unpackage ecosystem feature", "migration log", "list migrations"]
-      passive: on_pending_package_in_migrations_in
-    activation_message: "_(import-package activates)_"
-    protocol:
-      - step: 1
-        action: check
-        description: >
-          Locate the package; pkgtool validate. A malformed package is refused whole and logged
-          as refused. Read import-package/kinds/{kind}.md
-      - step: 2
-        action: ask
-        description: >
-          Self package: confirm this is the user's own install, showing source_install; if not,
-          offer a share import with personal sections skipped
-      - step: 3
-        action: ask
-        description: >
-          Resolve targets and renames, run pkgtool plan (not for feature), show every action,
-          conflict, rename and absence. Wait
-      - step: 4
-        action: write
-        description: >
-          Follow the kind file's Import — place; resolve each conflict with the user; pkgtool record
-          only written or unchanged targets; move the package to migrations/applied/; pkgtool log
-          --dir in with applied, no-op, partial or conflict-resolved
-    rules:
+      # import mode (formerly import-package)
       - "kind and audience come from the package header — never inferred"
       - "A malformed package is refused whole; nothing is written before the plan is confirmed"
       - "A conflict always stops and asks — local edits are never overwritten"
@@ -1345,142 +1317,126 @@ skills:
       - "Never record a kept-local file; every import attempt is a ledger row"
       - "Never mark work Completed — status is the user's call"
     level_history:
-      1: "Base: label-routed import of four kinds, audience check, path-safe plan, manifest re-import, timeline merge, ledger and migration log. Replaces unpackage-ecosystem-feature"
+      1: "Merged on 2026-11-28 from export-package, import-package; protocols unchanged as modes"
+
 
   # ---------------------------------------------------------------------------
-  start-learning:
+  learning:
     description: >
-      Use when user says 'start learning [topic]' or 'new learning topic [topic]'.
-      Creates a learning topic under learning/ with a drafted or course-mirrored study plan,
-      a concept table for confidence tracking, and links to projects that exercise it.
+      Use when user says 'start learning [topic]', 'new learning topic [topic]', 'continue
+      learning [topic]', 'study topic [topic]', 'list learning topics', 'continue learning'
+      with no topic, or 'save learning'. Learning topics under learning/: start creates a topic
+      (goal, level, a study plan drafted from research or mirrored from a named course, a
+      concept table, project links); continue briefs where you are, quizzes shaky concepts
+      first and picks the next objective or exercise; save records the session (ticks the
+      objectives you confirm, writes concept notes, appends the log). Bare 'save' belongs to
+      save-memory.
     tier: on_demand
     level: 1
     triggers:
-      explicit: ["start learning", "new learning topic"]
+      explicit: ["start learning", "new learning topic", "continue learning", "study topic", "list learning topics", "save learning"]
       passive: null
-    activation_message: "_(start-learning activates)_"
-    protocol:
-      - step: 1
-        action: resolve
-        target: "learning/{slug}/"
-        description: "Slugify the topic; if it exists, offer continue learning — never overwrite"
-      - step: 2
-        action: ask
-        description: "Goal, why, current level and target level — one question per message"
-      - step: 3
-        action: ask
-        description: >
-          Source: drafted (research, 4–8 modules with ability-phrased objectives and concepts,
-          every source cited with URL and date) or course (modules mirror the named material;
-          invent nothing beyond it)
-      - step: 4
-        action: confirm
-        description: "Present the full draft and wait — nothing is written before the yes"
-      - step: 5
-        action: write
-        target: "learning/_template/structure.yaml"
-        description: "Scaffold every folder and file the template lists; every concept starts at — in Progress.md"
-      - step: 6
-        action: write
-        target: "learning/{slug}/Projects.md"
-        description: "Offer existing project-management/ folders; link picks by name only"
-      - step: 7
-        action: report
-        description: "Report modules, concepts and linked projects; suggest continue learning"
+    activation_message: "_(learning activates)_"
+    commands:
+      start:
+        triggers: ["start learning", "new learning topic"]
+        protocol:
+          - step: 1
+            action: resolve
+            target: "learning/{slug}/"
+            description: "Slugify the topic; if it exists, offer continue learning — never overwrite"
+          - step: 2
+            action: ask
+            description: "Goal, why, current level and target level — one question per message"
+          - step: 3
+            action: ask
+            description: >
+              Source: drafted (research, 4–8 modules with ability-phrased objectives and concepts,
+              every source cited with URL and date) or course (modules mirror the named material;
+              invent nothing beyond it)
+          - step: 4
+            action: confirm
+            description: "Present the full draft and wait — nothing is written before the yes"
+          - step: 5
+            action: write
+            target: "learning/_template/structure.yaml"
+            description: "Scaffold every folder and file the template lists; every concept starts at — in Progress.md"
+          - step: 6
+            action: write
+            target: "learning/{slug}/Projects.md"
+            description: "Offer existing project-management/ folders; link picks by name only"
+          - step: 7
+            action: report
+            description: "Report modules, concepts and linked projects; suggest continue learning"
+      continue:
+        triggers: ["continue learning", "study topic", "list learning topics"]
+        protocol:
+          - step: 1
+            action: resolve
+            target: "learning/"
+            description: "Open the named topic, or list topics with status, current module and shaky count"
+          - step: 2
+            action: read
+            target: "learning/{slug}/"
+            description: "Brief in at most 8 lines: current module and its unticked objectives, shaky count, active exercises, last log line"
+          - step: 3
+            action: quiz
+            target: "learning/{slug}/Notes/"
+            description: >
+              Shaky concepts first, oldest last-reviewed first, at most 3 per session: 2–3 questions
+              from the note, say what was right and missed, propose a rating, update Confidence and
+              Last reviewed only on a yes. Skipped on 'skip review'
+          - step: 4
+            action: choose
+            description: >
+              Study the next objective (explain it; draft notes held for save learning) or take an
+              exercise (generated, or the course's own; written now to Exercises/Active/{nn}-{slug}.md)
+          - step: 5
+            action: move
+            target: "learning/{slug}/Exercises/Done/"
+            description: "When a self-check passes, move the exercise to Done only on a yes"
+      save:
+        triggers: ["save learning"]
+        protocol:
+          - step: 1
+            action: resolve
+            description: "The topic worked on this session; ask if several or none"
+          - step: 2
+            action: write
+            target: "learning/{slug}/Study-Plan.md"
+            description: "List objectives that look met, with evidence; tick only the ones the user confirms"
+          - step: 3
+            action: write
+            target: "learning/{slug}/Notes/{concept}.md"
+            description: >
+              Write or update a note per concept studied (additive; 2–3 Check yourself questions).
+              A first-time concept gets its Progress row at shaky with today's date; existing ratings
+              never change here
+          - step: 4
+            action: write
+            target: "learning/{slug}/Progress.md"
+            description: "Append today's Log entry: studied, reviewed (with rating changes), exercised"
+          - step: 5
+            action: confirm
+            description: "Ask before closing a finished module (✓) or marking the topic done"
+          - step: 6
+            action: report
+            description: "Report objectives ticked, notes written, new concepts, and every file touched"
     rules:
+      # start mode (formerly start-learning)
       - "Nothing is written before the draft is confirmed"
       - "A course-sourced plan mirrors the material — never add modules or objectives it does not contain"
       - "A drafted plan cites every source with its URL and the date accessed"
-      - "Every concept starts at —; only save-learning and confirmed quizzes change confidence"
+      - "Every concept starts at —; only learning (save mode) and confirmed quizzes change confidence"
       - "Projects are linked by name only; project-management/ is never written from here"
-    level_history:
-      1: "Base: topic scaffold from learning/_template/, drafted or course-mirrored plan, concept table at —, projects linked by name"
-
-  # ---------------------------------------------------------------------------
-  continue-learning:
-    description: >
-      Use when user says 'continue learning [topic]', 'study topic [topic]', 'list learning topics', or
-      'continue learning' with no topic. Resumes a learning topic: a short brief, quizzes on
-      shaky concepts first, then the next objective or an exercise.
-    tier: on_demand
-    level: 1
-    triggers:
-      explicit: ["continue learning", "study topic", "list learning topics"]
-      passive: null
-    activation_message: "_(continue-learning activates)_"
-    protocol:
-      - step: 1
-        action: resolve
-        target: "learning/"
-        description: "Open the named topic, or list topics with status, current module and shaky count"
-      - step: 2
-        action: read
-        target: "learning/{slug}/"
-        description: "Brief in at most 8 lines: current module and its unticked objectives, shaky count, active exercises, last log line"
-      - step: 3
-        action: quiz
-        target: "learning/{slug}/Notes/"
-        description: >
-          Shaky concepts first, oldest last-reviewed first, at most 3 per session: 2–3 questions
-          from the note, say what was right and missed, propose a rating, update Confidence and
-          Last reviewed only on a yes. Skipped on 'skip review'
-      - step: 4
-        action: choose
-        description: >
-          Study the next objective (explain it; draft notes held for save learning) or take an
-          exercise (generated, or the course's own; written now to Exercises/Active/{nn}-{slug}.md)
-      - step: 5
-        action: move
-        target: "learning/{slug}/Exercises/Done/"
-        description: "When a self-check passes, move the exercise to Done only on a yes"
-    rules:
+      # continue mode (formerly continue-learning)
       - "A confidence rating changes only after the user confirms the quiz result"
       - "Never quiz a concept without a note"
       - "Shaky concepts come before new material unless the user says skip review"
       - "At most 3 concepts are quizzed per session"
-      - "Concept notes are written by save-learning; exercises are written here"
-      - "Never tick an objective here — that is save-learning's job"
-    level_history:
-      1: "Base: topic list, ≤ 8-line brief, quizzes on up to 3 shaky concepts with confirmed ratings, study or exercise next"
-
-  # ---------------------------------------------------------------------------
-  save-learning:
-    description: >
-      MUST use when user says 'save learning'. Records a study session: ticks confirmed
-      objectives, writes concept notes, adds new concepts at shaky, appends the log, and asks
-      before closing a module or the topic. Bare 'save' belongs to save-memory.
-    tier: on_demand
-    level: 1
-    triggers:
-      explicit: ["save learning"]
-      passive: null
-    activation_message: "_(save-learning activates)_"
-    protocol:
-      - step: 1
-        action: resolve
-        description: "The topic worked on this session; ask if several or none"
-      - step: 2
-        action: write
-        target: "learning/{slug}/Study-Plan.md"
-        description: "List objectives that look met, with evidence; tick only the ones the user confirms"
-      - step: 3
-        action: write
-        target: "learning/{slug}/Notes/{concept}.md"
-        description: >
-          Write or update a note per concept studied (additive; 2–3 Check yourself questions).
-          A first-time concept gets its Progress row at shaky with today's date; existing ratings
-          never change here
-      - step: 4
-        action: write
-        target: "learning/{slug}/Progress.md"
-        description: "Append today's Log entry: studied, reviewed (with rating changes), exercised"
-      - step: 5
-        action: confirm
-        description: "Ask before closing a finished module (✓) or marking the topic done"
-      - step: 6
-        action: report
-        description: "Report objectives ticked, notes written, new concepts, and every file touched"
-    rules:
+      - "Concept notes are written by learning (save mode); exercises are written here"
+      - "Never tick an objective here — that is learning (save mode)'s job"
+      # save mode (formerly save-learning)
       - "Objectives are ticked only on the user's confirmation"
       - "New concepts enter at shaky; existing ratings are never changed here"
       - "A Progress row is added only together with its note"
@@ -1488,7 +1444,9 @@ skills:
       - "Closing a module or finishing a topic is always asked"
       - "Bare 'save' belongs to save-memory"
     level_history:
-      1: "Base: confirmed objective ticks, additive notes with quiz questions, new concepts at shaky, append-only log, asked closure"
+      1: "Merged on 2026-11-28 from start-learning, continue-learning, save-learning; protocols unchanged as modes"
+
+
 
   # ---------------------------------------------------------------------------
   career:

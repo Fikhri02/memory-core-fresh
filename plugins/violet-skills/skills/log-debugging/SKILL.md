@@ -32,7 +32,7 @@ When this skill activates, output:
 root by stripping `/plugins/violet-skills/skills/<skill-name>` from the `Base directory for this
 skill` line above — see `session-briefing` Step 0a for the full rule and its fallback.
 
-This skill is like `sync-git`: it reads a **code repository** (your working directory) and writes
+This skill is like `save-project-management` (sync-git mode): it reads a **code repository** (your working directory) and writes
 to the **memory root**. Keep the two straight.
 
 Then ensure the always-on `context/` modules are loaded this session — call the `context_load`
@@ -135,7 +135,7 @@ the next person — usually you — walking the same paths.}
 5. **A log is never auto-resolved.** Moving to `resolved/` needs the user's word, and a root cause
    that is actually filled in
 6. **Never create project entries.** Match against existing ones or record the raw path — that is
-   `document-project`'s job, as in `sync-git`
+   `document-project`'s job, as in `save-project-management` (sync-git mode)
 7. **The passive trigger only suggests.** After a multi-step hunt, offer once: "Worth logging this?"
    Do not write, and do not ask twice in a session
 8. Read-only on the code repo — this skill inspects and writes memory files, nothing else

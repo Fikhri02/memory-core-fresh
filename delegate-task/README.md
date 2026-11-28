@@ -4,7 +4,7 @@ Task files written for someone else — a teammate, another agent, or a second A
 pick up in a different session.
 
 Written by `delegate-task` (**"delegate task"**, **"assign task to [name]"**).
-Read by `pick-up-task` (**"pick up task"**, **"what's my task"**).
+Read by `delegate-task` (pick-up mode) (**"pick up task"**, **"what's my task"**).
 
 ---
 
@@ -40,7 +40,7 @@ Date-partitioned rather than status-partitioned, because a delegated task's most
 ## Skills
 ```
 
-`**Assignee:**` and `**Status:**` are **load-bearing** — `pick-up-task` matches on the assignee
+`**Assignee:**` and `**Status:**` are **load-bearing** — `delegate-task` (pick-up mode) matches on the assignee
 line (case-insensitive) and treats a task as pending when unchecked `- [ ]` items remain. Rename
 either field and handoff silently stops working.
 

@@ -4,7 +4,7 @@ One `project-management/{slug}/` entry, plus the files its `Plans/` and `Debuggi
 
 **Id:** `{slug}@project` · **Export file:** `migrations/out/{slug}@project.v{n}.pkg.md`
 
-`PKG` = `python3 plugins/violet-skills/skills/import-package/scripts/pkgtool.py`, run from the memory root.
+`PKG` = `python3 plugins/violet-skills/skills/package/scripts/pkgtool.py`, run from the memory root.
 
 ## Export — collect
 

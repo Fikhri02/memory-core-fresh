@@ -1,7 +1,7 @@
 # Learning
 
-One folder per topic you're learning. Started by `start-learning` (**"start learning [topic]"**),
-resumed by `continue-learning` (**"continue learning [topic]"**), recorded by `save-learning`
+One folder per topic you're learning. Started by `learning` (start mode) (**"start learning [topic]"**),
+resumed by `learning` (continue mode) (**"continue learning [topic]"**), recorded by `learning` (save mode)
 (**"save learning"**).
 
 ```

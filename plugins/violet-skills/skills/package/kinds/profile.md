@@ -5,7 +5,7 @@ The companion memory under `main/`.
 **Id:** `profile@{user-slug}` for `self`, `profile@shared` for `share` — a share id must not carry the
 name the export strips. **Export file:** `migrations/out/{id}.v{n}.pkg.md`
 
-`PKG` = `python3 plugins/violet-skills/skills/import-package/scripts/pkgtool.py`, run from the memory root.
+`PKG` = `python3 plugins/violet-skills/skills/package/scripts/pkgtool.py`, run from the memory root.
 
 Names come from `memory-core.yaml` → `identity.name` (companion) and `identity.user.name` (user).
 

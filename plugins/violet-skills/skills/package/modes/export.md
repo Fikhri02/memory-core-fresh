@@ -1,16 +1,8 @@
----
-name: export-package
-description: "Use when user says 'export [name]', 'package [name]', 'export project [name]', 'export ecosystem [name]', 'export my profile', 'package feature [X]', 'export feature [X]', 'package ecosystem feature', or 'export ecosystem feature'. Packages a project, an ecosystem, one ecosystem feature, or the companion profile into a single labelled file under migrations/out/ — for yourself on another machine (self) or for someone else (share, personal data stripped) — and records it in the local migration ledger."
----
-
 # Export Package — Skill Plugin
+
+_Mode `export` of the `package` skill (formerly the `export-package` skill). Paths are relative to the memory root._
+
 *Turns a project, an ecosystem, a feature or the profile into one labelled, portable file.*
-
-## Activation
-
-When this skill activates, output:
-
-`"_(export-package activates)_"`
 
 ## Context Guard
 
@@ -20,7 +12,7 @@ When this skill activates, output:
 | **User says "export my profile"** | ACTIVE — kind is profile |
 | **User says "package feature [X]" / "export feature [X]"** | ACTIVE — kind is feature |
 | **User wants to move a whole memory-core** | DORMANT — that is git's job |
-| **User wants to import** | DORMANT — hand to `import-package` |
+| **User wants to import** | DORMANT — hand to the `import` mode |
 | **Mid-conversation (no trigger context)** | DORMANT |
 
 ## Memory Root & Context Load
@@ -34,8 +26,8 @@ tool if available, otherwise use the folder-scan fallback in `session-briefing` 
 already loaded.
 
 Run every command from the memory root. `PKG` means
-`python3 plugins/violet-skills/skills/import-package/scripts/pkgtool.py`. The kind handlers live in
-`plugins/violet-skills/skills/import-package/kinds/` — read the one for the resolved kind.
+`python3 plugins/violet-skills/skills/package/scripts/pkgtool.py`. The kind handlers live in
+`plugins/violet-skills/skills/package/kinds/` — read the one for the resolved kind.
 
 ## Protocol
 
@@ -93,7 +85,7 @@ Run every command from the memory root. `PKG` means
 5. **Machine-bound data never travels** — `Local Path`, the map's `Location`, absence markers, package
    markers, absolute paths. `git_origin` travels instead
 6. **`brain/`, `notes/`, `learning/`, `career/`, `context/` never travel** in any kind
-7. **Never package an undocumented feature** — hand off to `document-ecosystem-feature`
+7. **Never package an undocumented feature** — hand off to `manage-ecosystem` (feature mode)
 8. **Every export is a ledger row.** `migrations/ledger.md` is local and git-ignored
 9. **A self profile export warns** that the file holds personal history
 

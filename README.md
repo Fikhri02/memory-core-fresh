@@ -25,7 +25,7 @@ Then open this folder in Claude Code and type your companion's name.
 
 ## What You Get
 
-### 27 skills
+### 21 skills
 
 | Skill | Trigger | What it does |
 |-------|---------|--------------|
@@ -39,15 +39,9 @@ Then open this folder in Claude Code and type your companion's name.
 | `project-planning` | `"new project plan"` | Phase-by-phase planning (8-phase UX, 4-phase software) |
 | `analyze-component` | `"analyze workflow"` | Cross-repo critique of one workflow, severity on every finding |
 | `delegate-task` | `"delegate task"` | Writes a dated task file for another agent to pick up |
-| `pick-up-task` | `"pick up task"` | Finds the newest pending task for an assignee |
-| `sync-git` | `"sync git"`, after a merge/pull | Syncs commits into the feature Log and project Timeline, attributed per author |
 | `manage-ecosystem` | `"new ecosystem"`, `"list ecosystems"` | Maps which projects belong together and which domains span several of them |
-| `document-ecosystem-feature` | `"document feature [X] across [ecosystem]"` | Documents one feature across every member — one cross-repo note, one Overview per member |
-| `export-package` | `"export [name]"`, `"export my profile"`, `"package feature [X]"` | Packages a project, ecosystem, feature or the profile into one labelled file — for yourself or to share |
-| `import-package` | `"import [name]"`, `"import migration"`, `"migration log"` | Reads the package label and places it safely; never overwrites local edits; keeps a local ledger |
-| `start-learning` | `"start learning [topic]"` | Creates a learning topic: goal, a drafted or course-mirrored study plan, a concept table |
-| `continue-learning` | `"continue learning [topic]"` | Quizzes shaky concepts first, then the next objective or an exercise |
-| `save-learning` | `"save learning"` | Ticks confirmed objectives, writes concept notes, appends the study log |
+| `package` | `"export [name]"`, `"package feature [X]"`, `"import [name]"`, `"migration log"` | Export a project, ecosystem, feature or the profile into one labelled file, and import one safely; never overwrites local edits |
+| `learning` | `"start learning [topic]"`, `"continue learning [topic]"`, `"save learning"` | Learning topics in three modes: start (goal, plan, concept table), continue (shaky concepts first, then the next objective), save (ticks, concept notes, log) |
 | `career` | `"career profile"`, `"find jobs"`, `"tailor cv for [job]"`, `"save career"` | Sourced profile, scored job search, profile-only CV tailoring, application tracker and timeline |
 | `forge-skill` | `"create skill"`, `"level up"` | Proposes new skills from repeated patterns — you approve, it never self-writes |
 | `log-debugging` | `"log debugging"`, `"debug log"` | Records a debugging session — symptom, root cause, dead ends — as a searchable file under `debugging/` |
@@ -159,7 +153,7 @@ the expensive artifact — it is the product of reading every member repo — an
 `continue-project` draws on to warn you that a change is almost never one-repo.
 
 That knowledge — and the projects around it — is worth moving between machines and people.
-`export-package` writes one labelled file:
+`package` (export mode) writes one labelled file:
 
 ```
 migrations/out/{id}.v{n}.pkg.md        id: wikipetia@project · acme@ecosystem · dep@acme · profile@irfan
@@ -170,7 +164,7 @@ It works out the **kind** from what you name — a project, an ecosystem, one fe
 else (`share`, timelines, session history and personal details stripped, with a scan for anything
 that looks personal). Machine-bound data never travels; `git_origin` goes in its place.
 
-`import-package` reads the label on the other side and places the package where its kind belongs. It
+`package` (import mode) reads the label on the other side and places the package where its kind belongs. It
 asks before writing anything, checks every path, and never overwrites something you edited locally —
 a hash recorded at import tells your edits apart from the package's. Timelines merge by date. Every
 export and import is a row in a local, git-ignored `migrations/ledger.md` ("migration log").

@@ -4,7 +4,7 @@ An ecosystem's map, every cross-repo feature note, and each documented member pr
 
 **Id:** `{slug}@ecosystem` · **Export file:** `migrations/out/{slug}@ecosystem.v{n}.pkg.md`
 
-`PKG` = `python3 plugins/violet-skills/skills/import-package/scripts/pkgtool.py`, run from the memory root.
+`PKG` = `python3 plugins/violet-skills/skills/package/scripts/pkgtool.py`, run from the memory root.
 
 ## Export — collect
 

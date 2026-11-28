@@ -1,16 +1,8 @@
----
-name: pick-up-task
-description: Use when user or agent says 'pick up task', 'pick-up-task', 'what's my task', 'check my tasks', 'what do I need to do', or when an agent wants to find the latest delegated task assigned to them.
----
-
 # Pick Up Task — Skill Plugin
+
+_Mode `pick-up` of the `delegate-task` skill (formerly the `pick-up-task` skill). Paths are relative to the memory root._
+
 *Finds the latest pending task assigned to an agent and loads its context.*
-
-## Activation
-
-When this skill activates, output:
-
-`"_(pick-up-task activates)_"`
 
 ## Memory Root & Context Load
 

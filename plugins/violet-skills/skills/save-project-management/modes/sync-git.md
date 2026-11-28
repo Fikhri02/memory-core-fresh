@@ -1,16 +1,8 @@
----
-name: sync-git
-description: "Use when user says 'sync git', 'update from git', 'sync development', or after a merge, pull, or new branch. Reads the commits on the current branch since the last sync, attributes them by author, appends them to the feature's Log and the project Timeline, and proposes — never applies — task and completion updates."
----
-
 # Sync Git — Skill Plugin
+
+_Mode `sync-git` of the `save-project-management` skill (formerly the `sync-git` skill). Paths are relative to the memory root._
+
 *Reconciles project-management with what git actually says happened.*
-
-## Activation
-
-When this skill activates, output:
-
-`"_(sync-git activates)_"`
 
 ## Memory Root & Context Load
 
