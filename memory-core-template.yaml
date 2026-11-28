@@ -269,7 +269,7 @@ skills:
       'update memory', or when important information needs to be preserved
       to memory files.
     tier: always_active
-    level: 4
+    level: 5
     triggers:
       explicit: ["save", "save memory", "save progress", "update memory"]
       passive: null
@@ -296,10 +296,12 @@ skills:
       - "RAM is RAM, not a log — at most 3 session blocks and a Status of Focus, Repos and Open loops; ram.py trim moves the rest to main/session-archive.md unchanged, device-tagged"
       - "RAM never records git state — repo and branch only; the brief reads the rest from git"
       - "Bare 'save' belongs to this skill — it never writes project or learning files; it suggests 'save project' or 'save learning'"
+      - "After a session with a real engineering decision or a multi-step debugging hunt, suggest 'journal this session' once — never run it"
     level_history:
       2: "Session RAM with a 3-session cap and verbatim archive; suggests save project"
       3: "Also suggests save learning after a study session"
-      4: "Current behaviour: fixed Status shape rewritten each save; trim moves the rest out; no git state in RAM"
+      4: "Fixed Status shape rewritten each save; trim moves the rest out; no git state in RAM"
+      5: "Current behaviour: also suggests journal this session after a real engineering decision or a multi-step debug"
 
   # ---------------------------------------------------------------------------
   manage-project:
@@ -1610,6 +1612,59 @@ skills:
     level_history:
       1: "Base: sourced profile with first-run scaffold and interview, tiered web job search with ad snapshots and fit analysis, profile-only CV tailoring, application tracker"
       2: "Company research, fit/role/company scoring with overall rating, band and reason, run JSON, Excel and HTML artifact report via build_report.py"
+
+  # ---------------------------------------------------------------------------
+  engineering-journal:
+    description: >
+      Use when user says 'journal this session', 'engineering journal', 'write an
+      engineering note', 'engineering note on this session' or 'journal the {work}'.
+      Writes one objective engineering journal entry per piece of work from the
+      session (goal, context, what was tried including dead ends, the decision and
+      its trade-off, the code that matters, outcome, lesson, open threads) under
+      journal/engineering/. Suggested, never run, after a real decision or a
+      multi-step debugging hunt.
+    tier: on_demand
+    level: 1
+    triggers:
+      explicit: ["journal this session", "engineering journal", "write an engineering note", "engineering note on this session", "journal the"]
+      passive: on_engineering_decision_or_debug_hunt
+    activation_message: "_(engineering-journal activates)_"
+    protocol:
+      - step: 1
+        action: ask
+        description: "List the session's pieces of work; more than one: ask which to journal (default one entry each)"
+      - step: 2
+        action: write
+        description: "Write a facts-only brief to a scratch file: goal, what happened in order with dead ends, decision with options and reason, outcome with counts, open threads, related links"
+      - step: 3
+        action: read
+        description: "Gather evidence into scratch files: the session's commits, git show --stat and the diffs that carry the idea (about 60 KB each), today's Timeline entry, any debugging log"
+      - step: 4
+        action: check
+        target: "journal/confidential.yaml"
+        description: "Confidential if the project matches the list or is a work project; when unsure, yes"
+      - step: 5
+        action: invoke
+        description: "Dispatch the engineering-journal agent with Brief, Evidence, Project, Date, Confidential; without the agent, write the entry inline in its exact format (plugins/violet-skills/agents/engineering-journal.md)"
+      - step: 6
+        action: check
+        description: "Walk the trace: every claim, number and code line matches the brief or evidence; resolve every CONFLICT with the user; no secrets; live false"
+      - step: 7
+        action: write
+        target: "journal/engineering/{YYYY}/{YYYY-MM-DD}-{slug}.md"
+        description: "Save append-only (taken slug gets -2); add the daily line under ## Did in journal/daily/{YYYY}/{YYYY-MM-DD}.md when it exists"
+      - step: 8
+        action: confirm
+        description: "Report the path and the entry's Lesson line in a plain sentence"
+    rules:
+      - "Never write unasked — suggest once at the end of a qualifying session; the user decides"
+      - "Append only — an entry is never rewritten; a correction is a new entry linking the old one"
+      - "Facts from this session only; the agent adds nothing beyond the brief and evidence"
+      - "Objective voice: third person or impersonal, past tense; decisions name roles, not people"
+      - "Confidential work stays private: live false, tagged confidential, never offered for publishing"
+      - "Don't duplicate the Timeline or a debugging log — link them; keep the reasoning and the lesson"
+    level_history:
+      1: "Current behaviour: one objective entry per piece of work from a session brief and evidence, checked against a trace, saved append-only under journal/engineering/"
 
   # ---------------------------------------------------------------------------
   log-debugging:
