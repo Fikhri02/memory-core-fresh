@@ -5,7 +5,7 @@ member's Overview and `Components.md` line. This is the format-1 package, now la
 
 **Id:** `{feature}@{ecosystem}` · **Export file:** `migrations/out/{feature}@{ecosystem}.v{n}.pkg.md`
 
-`PKG` = `python3 plugins/violet-skills/skills/import-package/scripts/pkgtool.py`, run from the memory root.
+`PKG` = `python3 plugins/violet-skills/skills/package/scripts/pkgtool.py`, run from the memory root.
 
 Feature packages write **regions inside files this machine owns**, so they keep in-file markers.
 `PKG plan` refuses them; follow this file instead.
@@ -13,7 +13,7 @@ Feature packages write **regions inside files this machine owns**, so they keep 
 ## Export — collect
 
 - [ ] Require `ecosystem/{slug}/features/{feature}.md`. If missing, hand off to
-      `document-ecosystem-feature` and stop — **never package an undocumented feature**
+      `manage-ecosystem` (feature mode) and stop — **never package an undocumented feature**
 - [ ] Read `members:` and `non_members:` from the **note's frontmatter** — the only source of
       membership. A member named there but absent from the map: report and stop; fix the map first
 - [ ] Stage, under `migrations/.staging/{id}/`:

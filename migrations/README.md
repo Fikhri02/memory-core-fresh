@@ -3,8 +3,8 @@
 Packages in transit between machines and people. One file is one labelled package — a project, an
 ecosystem, one ecosystem feature, or the companion profile.
 
-Written by `export-package` (**"export [name]"**, **"package feature [X]"**).
-Read by `import-package` (**"import [name]"**, **"import migration"**, **"migration log"**).
+Written by `package` (export mode) (**"export [name]"**, **"package feature [X]"**).
+Read by `package` (import mode) (**"import [name]"**, **"import migration"**, **"migration log"**).
 
 ---
 
@@ -100,6 +100,6 @@ and local growth is never a conflict.
 
 ## The helper
 
-`plugins/violet-skills/skills/import-package/scripts/pkgtool.py` does everything that must be exact —
+`plugins/violet-skills/skills/package/scripts/pkgtool.py` does everything that must be exact —
 validation, packing, stripping, scanning, hashing, planning, timeline merge, the ledger. Run it with
 `--help` for the command list.

@@ -1,7 +1,7 @@
 # Project Management
 
 The project index. One folder per project, scaffolded from `_template/` and maintained by the
-`document-project`, `continue-project`, `save-project-management`, and `sync-git` skills.
+`document-project`, `continue-project`, and `save-project-management` (with its sync-git mode) skills.
 
 ---
 
@@ -18,7 +18,7 @@ purpose — a second one is how two projects end up with different shapes.
   General.md        what it is, stack, status
   Components.md     the functional areas — this file drives the folder structure
   Design.md         design language and decisions
-  Timeline.md       dated log, appended by save-project-management and sync-git
+  Timeline.md       dated log, appended by save-project-management (save and sync-git modes)
   Plans/            symlinks to project-plans/active/*.md
   Feedbacks/
   Features/{Component}/Development/    active work
@@ -59,7 +59,7 @@ costs the same to open as one with two.
 ## Timeline
 
 Append-only, newest section last, one `## YYYY-MM-DD` header per day. Written by
-`save-project-management` ("save project") and `sync-git`. Read by `session-briefing` to compute
+`save-project-management` ("save project", and its sync-git mode). Read by `session-briefing` to compute
 idle days and raise 🟡 / 🔴 flags.
 
 A stale timeline is the signal that work happened outside the framework. `health_check` reports

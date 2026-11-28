@@ -1,16 +1,8 @@
----
-name: start-learning
-description: "Use when user says 'start learning [topic]' or 'new learning topic [topic]'. Creates a learning topic under learning/ — goal and level, a study plan drafted from research or mirrored from a named course, a concept table for confidence tracking, and links to projects that exercise it. To resume a topic use continue-learning; to record a study session use save-learning."
----
-
 # Start Learning — Skill Plugin
+
+_Mode `start` of the `learning` skill (formerly the `start-learning` skill). Paths are relative to the memory root._
+
 _Creates a learning topic: goal, study plan, the concepts to track, and the projects that exercise it._
-
-## Activation
-
-When this skill activates, output:
-
-`"_(start-learning activates)_"`
 
 ## Context Guard
 
@@ -105,7 +97,7 @@ Ask one question per message:
 1. Nothing is written before the draft is confirmed
 2. A course-sourced plan mirrors the material — never add modules or objectives it does not contain
 3. A drafted plan cites every source with its URL and the date accessed
-4. Every concept starts at `—`; only `save-learning` and confirmed quizzes change confidence
+4. Every concept starts at `—`; only the `save` mode and confirmed quizzes change confidence
 5. Projects are linked by name only; `project-management/` is never written from here
 6. Paths are relative to the memory root — never scaffold `learning/` in the repo that happens to be open
 

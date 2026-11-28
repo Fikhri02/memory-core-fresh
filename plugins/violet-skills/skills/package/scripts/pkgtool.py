@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""pkgtool — the deterministic half of export-package and import-package.
+"""pkgtool — the deterministic half of the package skill (export and import modes).
 
-Run from the memory root:  python3 plugins/violet-skills/skills/import-package/scripts/pkgtool.py <command>
+Run from the memory root:  python3 plugins/violet-skills/skills/package/scripts/pkgtool.py <command>
 
   validate PACKAGE                         check the header; print its fields
   sections PACKAGE                         list sections

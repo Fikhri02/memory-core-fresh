@@ -34,7 +34,7 @@ it runs when asked, never on its own initiative.
 root by stripping `/plugins/violet-skills/skills/<skill-name>` from the `Base directory for this
 skill` line above — see `session-briefing` Step 0a for the full rule and its fallback.
 
-This skill is like `sync-git` and `log-debugging`: it reads a **code repository** (your working
+This skill is like `save-project-management` (sync-git mode) and `log-debugging`: it reads a **code repository** (your working
 directory) and writes to the **memory root**. Keep the two straight. The review document never
 lands in the repository being reviewed.
 

@@ -1,16 +1,8 @@
----
-name: continue-learning
-description: "Use when user says 'continue learning [topic]', 'study topic [topic]', 'list learning topics', or 'continue learning' with no topic. Resumes a learning topic under learning/: a short brief of where you are, quizzes on shaky concepts first (rating changes only on your confirmation), then the next objective or an exercise. To start a topic use start-learning; to record the session use save-learning."
----
-
 # Continue Learning — Skill Plugin
+
+_Mode `continue` of the `learning` skill (formerly the `continue-learning` skill). Paths are relative to the memory root._
+
 _Picks a topic up where you left it: shaky concepts first, then the next thing to learn._
-
-## Activation
-
-When this skill activates, output:
-
-`"_(continue-learning activates)_"`
 
 ## Context Guard
 
@@ -93,8 +85,8 @@ For each `shaky` concept, oldest `Last reviewed` first, at most 3 per session:
 2. Never quiz a concept without a note — say it is missing instead
 3. Shaky concepts come before new material unless the user says "skip review"
 4. At most 3 concepts are quizzed per session, so review doesn't crowd out learning
-5. Concept notes are written by `save-learning`, never here. Exercises are written here
-6. Never tick an objective here — that is `save-learning`'s job, on the user's confirmation
+5. Concept notes are written by the `save` mode, never here. Exercises are written here
+6. Never tick an objective here — that is the `save` mode's job, on the user's confirmation
 7. Paths are relative to the memory root
 
 ## Edge Cases
