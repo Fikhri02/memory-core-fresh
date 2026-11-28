@@ -1,9 +1,9 @@
 # learning/_template/structure.yaml
-# start-learning reads this to scaffold learning/{topic}/. Skills never hardcode this list.
+# learning (start mode) reads this to scaffold learning/{topic}/. Skills never hardcode this list.
 #
 # Created on demand, not at scaffold time:
-#   Notes/{concept}.md               from note.md      (save-learning)
-#   Exercises/Active/{nn}-{slug}.md  from exercise.md  (continue-learning)
+#   Notes/{concept}.md               from note.md      (learning (save mode))
+#   Exercises/Active/{nn}-{slug}.md  from exercise.md  (learning (continue mode))
 
 folders:
   - Notes

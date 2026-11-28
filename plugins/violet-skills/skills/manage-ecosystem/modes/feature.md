@@ -1,16 +1,8 @@
----
-name: document-ecosystem-feature
-description: "Use when user says 'document feature [X] across [ecosystem]', 'document ecosystem feature', or 'document shared domain'. Documents one feature across every member of an ecosystem — reconnaissance per member, one cross-repo note under ecosystem/{slug}/features/, and repo-scoped Overviews in each member project. Also suggested by manage-ecosystem's Cross-Project Check when a shared domain has no note."
----
-
 # Document Ecosystem Feature — Skill Plugin
+
+_Mode `feature` of the `manage-ecosystem` skill (formerly the `document-ecosystem-feature` skill). Paths are relative to the memory root._
+
 *Documents one feature across every member of an ecosystem — one cross-repo note, and a repo-scoped Overview per participating member.*
-
-## Activation
-
-When this skill activates, output:
-
-`"_(document-ecosystem-feature activates)_"`
 
 ## Context Guard
 

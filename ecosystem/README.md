@@ -162,7 +162,7 @@ updated: 2026-09-03              # required — bump on every edit
 ## Maintenance
 
 Use the `manage-ecosystem` skill for the map: `new ecosystem`, `add to ecosystem`,
-`edit ecosystem`, `remove from ecosystem`, `list ecosystems`. Use `document-ecosystem-feature`
+`edit ecosystem`, `remove from ecosystem`, `list ecosystems`. Use `manage-ecosystem` (feature mode)
 for the notes under `features/`. Editing by hand is fine too — the folder is the registry and
 nothing caches it.
 

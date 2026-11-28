@@ -1,16 +1,8 @@
----
-name: import-package
-description: "Use when user says 'import [name]', 'unpackage [name]', 'import migration', 'import feature [X]', 'unpackage feature [X]', 'unpackage ecosystem feature', drops a .pkg.md into migrations/in/, or asks 'migration log' / 'list migrations'. Reads a package's kind and audience label, then places a project, an ecosystem, a feature or the profile into this memory-core — asking before anything is written, never overwriting local edits — and records it in the local migration ledger."
----
-
 # Import Package — Skill Plugin
+
+_Mode `import` of the `package` skill (formerly the `import-package` skill). Paths are relative to the memory root._
+
 *Reads a labelled package and places it, safely, wherever its kind belongs.*
-
-## Activation
-
-When this skill activates, output:
-
-`"_(import-package activates)_"`
 
 ## Context Guard
 
@@ -21,7 +13,7 @@ When this skill activates, output:
 | **User points at a `.pkg.md` file** | ACTIVE |
 | **User says "migration log" / "list migrations"** | ACTIVE — Migration Log only |
 | **`migrations/in/` has files and the user asks what is pending** | SUGGEST — list them, never import unasked |
-| **User wants to export** | DORMANT — hand to `export-package` |
+| **User wants to export** | DORMANT — hand to the `export` mode |
 | **Mid-conversation (no trigger context)** | DORMANT |
 
 ## Memory Root & Context Load
@@ -35,8 +27,8 @@ tool if available, otherwise use the folder-scan fallback in `session-briefing` 
 already loaded.
 
 Run every command from the memory root. `PKG` means
-`python3 plugins/violet-skills/skills/import-package/scripts/pkgtool.py`. Kind handlers are in
-`kinds/` beside this file.
+`python3 plugins/violet-skills/skills/package/scripts/pkgtool.py`. Kind handlers are in
+`kinds/` in this skill's folder.
 
 ## Protocol
 
