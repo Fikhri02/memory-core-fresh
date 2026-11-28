@@ -61,7 +61,7 @@ already loaded.
       Then `python3 mcp-spike/ram.py check`: if it still reports issues (a Focus longer than one line,
       more than 5 repos or open loops), fix them by hand before uploading.
       Fallback without Python: do the same by hand
-- [ ] **Step 5**: If project work happened this session, suggest — but do not run — `save project` so the project Timeline gets its own entry. If study on a learning topic happened, likewise suggest `save learning`. If job-search work happened — a search run, a tailored CV, a status change — likewise suggest `save career`
+- [ ] **Step 5**: If project work happened this session, suggest — but do not run — `save project` so the project Timeline gets its own entry. If study on a learning topic happened, likewise suggest `save learning`. If job-search work happened — a search run, a tailored CV, a status change — likewise suggest `save career`. If the session made a real engineering decision with a trade-off, or ran a debugging hunt of several steps, likewise suggest `journal this session` (engineering-journal) — once, never run it
 - [ ] **Sync upload**: if `device/sync.md` exists, run the **Upload** in `session-briefing` Step 0s with the label `save memory`.
       A `blocked` result naming a `main/ram/` file means another laptop's RAM was edited. Show the reason
       and stop. Its `Undo with: git restore …` command is the way out: offer it, and run it only after the
@@ -86,5 +86,7 @@ already loaded.
 
 - **Lv.2** — Session RAM with a 3-session cap and verbatim archive; suggests `save project`
 - **Lv.3** — Also suggests `save learning` after a study session
-- **Lv.4** — Current behaviour: a fixed Status shape (Focus, Repos, Open loops), rewritten each
+- **Lv.4** — A fixed Status shape (Focus, Repos, Open loops), rewritten each
   save; `trim` moves anything else out verbatim and `check` lints the result; no git state in RAM
+- **Lv.5** — Current behaviour: also suggests `journal this session` after a session with a real
+  engineering decision or a multi-step debugging hunt

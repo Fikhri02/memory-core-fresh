@@ -25,7 +25,7 @@ Then open this folder in Claude Code and type your companion's name.
 
 ## What You Get
 
-### 21 skills
+### 22 skills
 
 | Skill | Trigger | What it does |
 |-------|---------|--------------|
@@ -45,6 +45,7 @@ Then open this folder in Claude Code and type your companion's name.
 | `career` | `"career profile"`, `"find jobs"`, `"tailor cv for [job]"`, `"save career"` | Sourced profile, scored job search, profile-only CV tailoring, application tracker and timeline |
 | `forge-skill` | `"create skill"`, `"level up"` | Proposes new skills from repeated patterns — you approve, it never self-writes |
 | `log-debugging` | `"log debugging"`, `"debug log"` | Records a debugging session — symptom, root cause, dead ends — as a searchable file under `debugging/` |
+| `engineering-journal` | `"journal this session"`, `"engineering journal"` | Writes one objective entry per piece of work — decision, trade-off, dead ends, lesson — under `journal/engineering/` |
 | `architecture-review` | `"architecture review"` | Studies a repo's architecture and stack from file evidence, writes `notes/architecture-review/{project}.md` |
 | `brain` | `"brain on [topic]"`, `"save brain"` | Accumulates theoretical thinking as topic files under `brain/` — builds nothing |
 | `brain-recall` | `"what do I think about [topic]"`, `"list brain"` | Reads the brain — lookup, browse, search, project view, health. Never writes |
