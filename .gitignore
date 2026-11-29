@@ -26,3 +26,6 @@ migrations/ledger.md
 
 # memory-core sync — machine-only
 /device/
+
+# Session usage reports (mcp-spike/usage_report.py) — this laptop only
+/outputs/usage-reports/

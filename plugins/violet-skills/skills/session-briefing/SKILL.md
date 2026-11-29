@@ -95,6 +95,13 @@ When this skill activates, output:
 
       Either way, report the loaded set in one line, resolved against the memory root:
       `Context: git-rules · working-preferences (2 modules)`
+- [ ] **Step 0u**: **Usage recording (Claude Code only).** Run `python3 mcp-spike/usage_report.py status`.
+      If it prints `not-recording`, ask once with the question tool: "Record this session's workflow and
+      token use?" (options: "Yes, record it" / "No"). On yes, run `python3 mcp-spike/usage_report.py mark`;
+      on no, run `python3 mcp-spike/usage_report.py decline` so the session is never asked again. Skip
+      silently on anything else: `unavailable` (no `CLAUDE_CODE_SESSION_ID` or no transcript — Codex,
+      ChatGPT), `recording`, `declined`, or a `warning:` line. This step runs under "skip brief" like the
+      rest of Step 0. `save memory` writes the report (`outputs/usage-reports/`) for a recorded session
 - [ ] **Step 1**: Extract last session recap (1-2 lines) from own RAM (Step 0a). If it does not
       exist yet, run `python3 mcp-spike/ram.py ensure`
 
@@ -163,6 +170,8 @@ When this skill activates, output:
 - **Lv.4** — Adds learning flags for active topics whose shaky concepts have gone 7+ days without review
 - **Lv.5** — Adds a career flag for job-search state, fired only by a due follow-up or an
   unresolved `Open:` question, never by a standing count of ready applications
-- **Lv.6** — Current behaviour: one `brief.py` call gathers the sync download, RAM, other laptops,
+- **Lv.6** — One `brief.py` call gathers the sync download, RAM, other laptops,
   learning and career flags; repo state is checked live against git instead of repeated from RAM;
   a RAM that has outgrown its shape gets a one-line tidy flag
+- **Lv.7** — Current behaviour: Step 0u asks once per Claude Code session whether to record its
+  workflow and token use; a yes marks the session for `save memory` to write `outputs/usage-reports/`
