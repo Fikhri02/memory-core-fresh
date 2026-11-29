@@ -1,0 +1,9 @@
+{"results": [
+  {"check_id": "csharp.lang.security.sqli.csharp-sqli", "path": "src/Api/Data/OrderRepo.cs",
+   "start": {"line": 22, "col": 9}, "end": {"line": 22, "col": 60},
+   "extra": {"message": "Possible SQL injection: query built from user input", "severity": "ERROR",
+             "metadata": {"cwe": ["CWE-89: SQL Injection"], "category": "security"}, "lines": "var q = \"SELECT\" + id;"}},
+  {"check_id": "typescript.react.best-practice.react-props-in-state", "path": "web/src/App.tsx",
+   "start": {"line": 5, "col": 3}, "end": {"line": 5, "col": 20},
+   "extra": {"message": "Copying props into state", "severity": "INFO", "metadata": {"category": "best-practice"}, "lines": "x"}}
+], "errors": []}

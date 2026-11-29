@@ -25,7 +25,7 @@ Then open this folder in Claude Code and type your companion's name.
 
 ## What You Get
 
-### 22 skills
+### 23 skills
 
 | Skill | Trigger | What it does |
 |-------|---------|--------------|
@@ -38,6 +38,7 @@ Then open this folder in Claude Code and type your companion's name.
 | `brainstorm` | `"let's brainstorm"` | Persistent, categorised brainstorm sessions |
 | `project-planning` | `"new project plan"` | Phase-by-phase planning (8-phase UX, 4-phase software) |
 | `analyze-component` | `"analyze workflow"` | Cross-repo critique of one workflow, severity on every finding |
+| `audit` | `"audit"`, `"audit my changes"`, `"audit feature [name]"` | Full or partial audit: installed scanners, four read-only lenses and a verifier that tries to disprove each finding; vulnerabilities, weaknesses and gaps against your own docs, in one report that states what it did not check. Never fixes |
 | `delegate-task` | `"delegate task"` | Writes a dated task file for another agent to pick up |
 | `manage-ecosystem` | `"new ecosystem"`, `"list ecosystems"` | Maps which projects belong together and which domains span several of them |
 | `package` | `"export [name]"`, `"package feature [X]"`, `"import [name]"`, `"migration log"` | Export a project, ecosystem, feature or the profile into one labelled file, and import one safely; never overwrites local edits |
@@ -74,7 +75,7 @@ memory-core/
   AGENTS.md                   Codex entry point (generated)
 
   adapters/                   spec -> platform prompt generators
-  plugins/violet-skills/      27 SKILL.md files — hand-written, canonical for Claude Code
+  plugins/violet-skills/      23 SKILL.md files — hand-written, canonical for Claude Code
   _templates/main/            placeholder memory files, rendered into main/ by setup
 
   context/                    always-on memory modules — the folder IS the registry
