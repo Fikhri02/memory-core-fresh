@@ -1,0 +1,7 @@
+{"auditReportVersion": 2, "vulnerabilities": {
+  "lodash": {"name": "lodash", "severity": "high", "isDirect": true,
+    "via": [{"source": 1094, "name": "lodash", "title": "Prototype Pollution in lodash",
+             "url": "https://github.com/advisories/GHSA-p6mc-m468-83gw", "severity": "high", "range": "<4.17.19"}],
+    "range": "<=4.17.20", "fixAvailable": true},
+  "parent-pkg": {"name": "parent-pkg", "severity": "high", "isDirect": false, "via": ["lodash"], "range": "*", "fixAvailable": true}},
+ "metadata": {"vulnerabilities": {"high": 2, "total": 2}}}

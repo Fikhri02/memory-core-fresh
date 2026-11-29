@@ -3,6 +3,8 @@ name: analyze-component
 description: Use this file to guide Claude Code when you want it to inspect and critique a **specific workflow or feature path** across a workspace.
 ---
 
+> To audit a feature for vulnerabilities, weaknesses and gaps against its docs, use `audit feature <name>` (the `audit` skill reuses this skill's tracing).
+
 ## Memory Root & Context Load
 
 **Paths in this skill are relative to the memory root, not your working directory.** Derive the

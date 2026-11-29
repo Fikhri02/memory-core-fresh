@@ -1,0 +1,6 @@
+[
+  {"Description": "Generic API Key", "StartLine": 4, "EndLine": 4, "StartColumn": 14, "EndColumn": 52,
+   "Match": "REDACTED", "Secret": "REDACTED", "File": "src/Api/appsettings.json", "SymlinkFile": "",
+   "Commit": "", "Entropy": 4.2, "Author": "", "Email": "", "Date": "", "Message": "", "Tags": [],
+   "RuleID": "generic-api-key", "Fingerprint": "src/Api/appsettings.json:generic-api-key:4"}
+]

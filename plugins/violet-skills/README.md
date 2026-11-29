@@ -14,7 +14,8 @@ Auto-triggered skills for the memory-core AI companion.
 | `document-project` | "document project", "start documenting", "new project [name]" | Single creation path for projects; scaffolds from `_template/structure.yaml`, then builds docs progressively |
 | `brainstorm` | "let's brainstorm", "continue brainstorm [name]" | Persistent, categorized brainstorming sessions |
 | `project-planning` | "new project plan", "plan brainstorm [name]" | Phase-by-phase UX/Product or Software Feature planning |
-| `analyze-component` | "analyze workflow", "audit feature" | Cross-project critique of a specific workflow or feature path |
+| `analyze-component` | "analyze workflow", "analyze feature" | Cross-project critique of a specific workflow or feature path |
+| `audit` | "audit", "audit my changes", "audit feature [name]" | Full or partial audit: scanner-grounded, verified vulnerabilities and weaknesses, gaps against your docs, labelled suggestions; reports only |
 | `delegate-task` | "delegate task", "assign task to [name]" | Writes a structured task file for another agent to pick up |
 | `manage-ecosystem` | "new ecosystem", "add to ecosystem", "list ecosystems" | Maps which projects belong together, how they relate, and which domains span several — warns before cross-project features |
 | `package` | `"export [name]"`, `"package feature [X]"`, `"import [name]"`, `"migration log"` | Export a project, ecosystem, feature or the profile into one labelled file, and import one safely; never overwrites local edits |

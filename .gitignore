@@ -29,3 +29,7 @@ migrations/ledger.md
 
 # Session usage reports (mcp-spike/usage_report.py) — this laptop only
 /outputs/usage-reports/
+
+# audit skill — scratch run folders and reports, this laptop only
+/.superpowers/
+/outputs/*/audit/

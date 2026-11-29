@@ -1,0 +1,3 @@
+ERROR|COMPILE_TIME_ERROR|UNDEFINED_IDENTIFIER|/repo/app/lib/main.dart|10|5|3|Undefined name 'x'.
+WARNING|STATIC_WARNING|DEAD_CODE|/repo/app/lib/pay.dart|44|7|12|Dead code.
+INFO|LINT|prefer_const_constructors|/repo/app/lib/ui.dart|3|1|5|Prefer const.
