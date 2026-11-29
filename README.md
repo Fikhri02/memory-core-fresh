@@ -190,6 +190,19 @@ Personal context never reaches this framework repo: sync refuses public or frame
 pre-push hook re-checks every push, and `tests/test_framework_guard.py` fails if personal files
 ever appear here. `setup.py` marks your install `context` (`.memory-core/kind`) as it personalises it.
 
+## Session Usage Reports
+
+To see what Claude actually did with each prompt, opt a Claude Code session in: the session brief
+asks "Record this session's workflow and token use?", and `save memory` then writes
+`outputs/usage-reports/YYYY-MM-DD-<id>.md`. That file has one section for each prompt, covering the
+reasoning, the skills, tools and subagents that followed, and the tokens each took. It names tools
+by description or path only, never by raw commands or file contents.
+
+- Nothing is recorded without a yes. Each save asks whether to keep recording, and a no ends it
+- Reports stay on the laptop. `outputs/usage-reports/` is git-ignored and never syncs
+- To be asked even when you skip the brief, register `mcp-spike/usage_recording_ask.py` as a
+  SessionStart hook (its docstring has the settings snippet)
+
 ## Two Sources of Truth
 
 This trips people up, so it is worth stating plainly:

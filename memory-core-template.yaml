@@ -204,7 +204,7 @@ skills:
       'brief', 'session brief', 'what did we do last time', or 'where did we
       left off'. Suppressed when user says 'skip brief'.
     tier: always_active
-    level: 6
+    level: 7
     triggers:
       explicit: ["brief", "session brief", "what did we do last time", "where did we leave off", "reload context"]
       passive: session_start
@@ -222,6 +222,13 @@ skills:
           Context Load — call the context_load tool if the MCP server is connected; otherwise scan
           context/*.md by hand. Either way: every module with load: always in prefix order,
           conditional modules noted but not read, loaded set reported in one line
+      - step: "0u"
+        action: run
+        target: mcp-spike/usage_report.py
+        description: >
+          Usage recording, Claude Code only — `usage_report.py status`; on not-recording ask once with the
+          question tool "Record this session's workflow and token use?", run `mark` on yes and `decline` on
+          no; skip silently on unavailable, recording, declined or a warning; runs under "skip brief"
       - step: "0g"
         action: run
         target: mcp-spike/brief.py
@@ -260,7 +267,8 @@ skills:
       3: "Context load, recap, time-of-day tone, intent-filtered brief"
       4: "Learning flags for active topics whose shaky concepts have gone 7+ days without review"
       5: "Career flag, fired only by a due follow-up or an unresolved Open: question"
-      6: "Current behaviour: one brief.py call gathers everything; repo state checked live against git; RAM tidy flag"
+      6: "One brief.py call gathers everything; repo state checked live against git; RAM tidy flag"
+      7: "Current behaviour: Step 0u asks once per Claude Code session whether to record workflow and token use"
 
   # ---------------------------------------------------------------------------
   save-memory:
@@ -269,7 +277,7 @@ skills:
       'update memory', or when important information needs to be preserved
       to memory files.
     tier: always_active
-    level: 5
+    level: 7
     triggers:
       explicit: ["save", "save memory", "save progress", "update memory"]
       passive: null
@@ -287,9 +295,18 @@ skills:
         target: main/main-memory.md
         description: "Update if {{USER_NAME}}'s profile or {{COMPANION_NAME}}'s preferences evolved"
         condition: if_profile_evolved
+      - step: "4u"
+        action: run
+        target: mcp-spike/usage_report.py
+        description: >
+          Usage report — on `usage_report.py status` = recording, ask once with the question tool "Keep
+          recording this session's workflow and token use?"; keep runs `write`, stop runs `stop` (writes
+          the report one last time, then turns recording off); any other status runs `write` unasked.
+          A recorded session gets outputs/usage-reports/YYYY-MM-DD-<id8>.md (per-prompt reasoning, skills, tools,
+          subagents, tokens); not-recording says nothing; a warning is one line and never blocks the save
       - step: 4
         action: confirm
-        description: "Report: 'Memory saved.'"
+        description: "Report: 'Memory saved.' plus the usage report path when one was written"
     rules:
       - "Only update main-memory.md when genuine new knowledge about {{USER_NAME}} or {{COMPANION_NAME}} has emerged"
       - "own RAM always updated on save"
@@ -301,7 +318,9 @@ skills:
       2: "Session RAM with a 3-session cap and verbatim archive; suggests save project"
       3: "Also suggests save learning after a study session"
       4: "Fixed Status shape rewritten each save; trim moves the rest out; no git state in RAM"
-      5: "Current behaviour: also suggests journal this session after a real engineering decision or a multi-step debug"
+      5: "Also suggests journal this session after a real engineering decision or a multi-step debug"
+      6: "Writes the per-prompt workflow and token report for a recorded session"
+      7: "Current behaviour: asks keep-or-stop recording on each save of a recorded session"
 
   # ---------------------------------------------------------------------------
   manage-project:
