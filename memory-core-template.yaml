@@ -277,7 +277,7 @@ skills:
       'update memory', or when important information needs to be preserved
       to memory files.
     tier: always_active
-    level: 7
+    level: 8
     triggers:
       explicit: ["save", "save memory", "save progress", "update memory"]
       passive: null
@@ -289,7 +289,11 @@ skills:
       - step: 2
         action: write
         target: main/ram/{device}.md
-        description: "Update session recap and rewrite the Status section: Focus, Repos (path and branch only), Open loops"
+        description: >
+          Read with `ram.py show` (header, Status, newest block only). Write with one `ram.py save
+          --summary … --focus … --repo "path · branch" --loop … --block-file -`: it rewrites the Status
+          (Focus, Repos path and branch only, Open loops), puts the session block on top, stamps, trims
+          to 3 blocks and checks
       - step: 3
         action: write
         target: main/main-memory.md
@@ -312,6 +316,7 @@ skills:
       - "own RAM always updated on save"
       - "RAM is RAM, not a log — at most 3 session blocks and a Status of Focus, Repos and Open loops; ram.py trim moves the rest to main/session-archive.md unchanged, device-tagged"
       - "RAM never records git state — repo and branch only; the brief reads the rest from git"
+      - "Two calls when nothing needs asking: ram.py show + usage status, then the ram.py save, usage write and sync upload (`sync_git.py save \"save memory\"`) in one response"
       - "Bare 'save' belongs to this skill — it never writes project or learning files; it suggests 'save project' or 'save learning'"
       - "After a session with a real engineering decision or a multi-step debugging hunt, suggest 'journal this session' once — never run it"
     level_history:
@@ -320,7 +325,8 @@ skills:
       4: "Fixed Status shape rewritten each save; trim moves the rest out; no git state in RAM"
       5: "Also suggests journal this session after a real engineering decision or a multi-step debug"
       6: "Writes the per-prompt workflow and token report for a recorded session"
-      7: "Current behaviour: asks keep-or-stop recording on each save of a recorded session"
+      7: "Asks keep-or-stop recording on each save of a recorded session"
+      8: "Current behaviour: ram.py show and ram.py save make a save two calls; the upload runs in the same response and carries a save project made just before"
 
   # ---------------------------------------------------------------------------
   manage-project:
@@ -878,7 +884,7 @@ skills:
       new commits, attributes them by author, appends them to the feature Log and project
       Timeline, and proposes — never applies — task and completion updates.
     tier: on_demand
-    level: 6
+    level: 7
     triggers:
       explicit: ["save project", "save project management", "sync git", "update from git", "sync development"]
       passive: on_project_work_detected
@@ -895,9 +901,13 @@ skills:
             target: main/ram/{device}.md
             description: "Identify the active project; ask if ambiguous or if several were worked on"
           - step: 3
-            action: read
-            target: "project-management/{name}/Timeline.md"
-            description: "Locate the timeline — if missing, warn and stop; never create it silently"
+            action: run
+            target: mcp-spike/pm_context.py
+            description: >
+              One read: `pm_context.py {name} --grep "topic,words"` prints the project files, the
+              Timeline's ordering and whether today has a section, the Features, linked ecosystems and
+              learning topics, whether sync is on, the last two Timeline entries and matching doc lines.
+              Timeline missing: warn and stop; never create it silently
           - step: 4
             action: parse
             description: >
@@ -934,7 +944,9 @@ skills:
             description: >
               Append to today's ## YYYY-MM-DD section if it exists, else add a new section
               following the ordering the file already uses — end of file if its headers run
-              oldest-first, top if newest-first
+              oldest-first, top if newest-first. Send every edit and the sync upload
+              (`sync_git.py save "save project {name}"`, when sync is on) in one response; skip the
+              upload when save memory follows in the same request, so one upload carries both
           - step: 7
             action: confirm
             description: >
@@ -997,6 +1009,7 @@ skills:
       - "Documentation edits are additive; contradictions are surfaced to the user, never resolved silently"
       - "Not everything is durable — an exploration with no ratified direction stays in notes/ and the timeline"
       - "Never create a Features/ entry here — that is document-project's job"
+      - "Read once, write once: one pm_context.py call, then all edits and the upload in one response"
       # sync-git mode (formerly sync-git)
       - "Read-only on the code repo — never commit, stage, checkout, pull, or edit code"
       - "Never check a task checkbox or move a feature to Completed/ on its own"
@@ -1008,8 +1021,9 @@ skills:
     level_history:
       3: "Timeline only. Durable findings stayed in the dated log and never reached the feature documentation"
       4: "Step 4 classifies log vs durable state, step 5 files the durable half into the Overviews, ecosystem notes and map, and step 6 stopped forcing newest-first timeline ordering"
-      5: "Current behaviour: step 5a offers durable findings to learning topics that link this project, writing only the picked ones"
+      5: "Step 5a offers durable findings to learning topics that link this project, writing only the picked ones"
       6: "Absorbs sync-git as a mode (2026-11-28); protocols unchanged"
+      7: "Current behaviour: save mode inline again; pm_context.py reads the project in one call; edits and upload in one response; one upload for a combined save"
 
   # ---------------------------------------------------------------------------
   analyze-component:

@@ -12,6 +12,13 @@ CLI (skills call this; paths are relative to the memory root):
                                                           Repos / Open loops status keys; archive the rest
     python3 mcp-spike/ram.py [--root DIR] check           lint own RAM's shape (read-only), print JSON
     python3 mcp-spike/ram.py [--root DIR] absorb          move stray content out of main/current-session.md
+    python3 mcp-spike/ram.py [--root DIR] show            ensure own RAM, then print its header, Status and
+                                                          newest session block only (what a save reads)
+    python3 mcp-spike/ram.py [--root DIR] save --summary TEXT --focus TEXT [--repo "path · branch"]…
+                             [--loop TEXT]… [--block-file FILE|-]
+                                                          one-call save: rewrite Status, put the session
+                                                          block on top (replacing one with the same
+                                                          heading), stamp, trim, check; prints JSON
 """
 
 from __future__ import annotations
@@ -356,6 +363,87 @@ def trim(root: Path, cap: int = BLOCK_CAP, now: datetime | None = None) -> list[
     return [t.split("\n", 1)[0] for t in tagged]
 
 
+# ---------------------------------------------------------------- one-call read and save
+
+def show(root: Path) -> str:
+    """Own RAM's header, Status and newest session block — what a save needs, not the whole file."""
+    path = ensure(root)
+    text = path.read_text(encoding="utf-8")
+    head = "\n".join(text.splitlines()[:3]) if read_header(text) else "(no header)"
+    span = status_span(text)
+    status = text[span[0]:span[1]].strip() if span else "(no Status section)"
+    _, blocks, _ = session_parts(text)
+    out = [f"path: {ram_rel(root)}", head, "", "## Session RAM Status", status, "",
+           f"session blocks: {len(blocks)}" + (" — " + " | ".join(h for h, _ in blocks) if blocks else "")]
+    if blocks:
+        out += ["", "--- newest block ---", blocks[0][1].rstrip("\n")]
+    return "\n".join(out)
+
+
+class SaveError(ValueError):
+    pass
+
+
+def render_status(focus: str, repo_items: list[str], loops: list[str]) -> str:
+    if not focus.strip() or "\n" in focus.strip():
+        raise SaveError("Focus must be exactly one line")
+    for key, items in (("Repos", repo_items), ("Open loops", loops)):
+        if len(items) > LIST_CAP:
+            raise SaveError(f"{key} has {len(items)} items (max {LIST_CAP})")
+    lines = [f"**Focus**: {focus.strip()}", "**Repos**:"]
+    for item in repo_items:
+        path, sep, branch = item.partition(" · ")
+        if not sep or not branch.strip():
+            raise SaveError(f"repo '{item}' must be 'path · branch' (path and branch only, never git state)")
+        lines.append(f"- `{path.strip().strip('`')}` · {branch.strip().strip('`')}")
+    lines.append("**Open loops**:")
+    lines += [f"- {loop.strip()}" for loop in loops]
+    return "\n".join(lines) + "\n"
+
+
+def _put_status(text: str, status: str) -> str:
+    span = status_span(text)
+    if span is not None:
+        return text[:span[0]] + status + "\n" + text[span[1]:]
+    body = _body(text)
+    head = text[:len(text) - len(body)]
+    return head + "## Session RAM Status\n" + status + "\n" + body
+
+
+def _put_block(text: str, block: str) -> str:
+    chunk = block.strip("\n") + "\n\n"
+    heading = chunk.split("\n", 1)[0].rstrip()
+    if not SESSION_BLOCK.match(heading):
+        raise SaveError("the session block must start with '### YYYY-MM-DD'")
+    prefix, blocks, suffix = session_parts(text)
+    if blocks:
+        rest = [c for h, c in blocks if h != heading]
+        return prefix + chunk + "".join(rest) + suffix
+    recap = section_span(text, RECAP_HEADING)
+    if recap is None:
+        return (text.rstrip("\n") + "\n\n## Session Recap (For AI Restart)\n"
+                "*Quick summary when the AI loads after a close/reopen*\n\n" + chunk)
+    end = recap[1]
+    before = text[:end].rstrip("\n") + "\n\n"
+    after = text[end:]
+    return before + chunk + after
+
+
+def save(root: Path, summary: str, focus: str, repo_items: list[str], loops: list[str],
+         block: str | None, now: datetime | None = None) -> dict:
+    """Rewrite the Status, add the session block above the older ones, stamp the header, trim, check.
+    Validates first, so a bad argument changes nothing."""
+    status = render_status(focus, repo_items, loops)
+    path = ensure(root)
+    text = _put_status(path.read_text(encoding="utf-8"), status)
+    if block and block.strip():
+        text = _put_block(text, block)
+    path.write_text(text, encoding="utf-8")
+    stamp(root, summary, now)
+    archived = trim(root, now=now)
+    return {"path": ram_rel(root), "archived": archived, "check": check(root)}
+
+
 # ---------------------------------------------------------------- the old pointer file
 
 def pointer_dirty(root: Path) -> bool:
@@ -386,13 +474,33 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="ram.py", description="Device-based session RAM")
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("path", "ensure", "others", "trim", "check", "absorb"):
+    for name in ("path", "ensure", "others", "trim", "check", "absorb", "show"):
         sub.add_parser(name)
     st = sub.add_parser("stamp")
     st.add_argument("text")
+    sv = sub.add_parser("save")
+    sv.add_argument("--summary", required=True, help="one line for the header's Last session")
+    sv.add_argument("--focus", required=True)
+    sv.add_argument("--repo", action="append", default=[], help="'path · branch', repeatable (max 5)")
+    sv.add_argument("--loop", action="append", default=[], help="an open loop, repeatable (max 5)")
+    sv.add_argument("--block-file", help="the new session block (### YYYY-MM-DD …), or - for stdin")
     args = ap.parse_args(argv)
     root = Path(args.root)
-    if args.cmd == "path":
+    if args.cmd == "save":
+        block = None
+        if args.block_file == "-":
+            block = sys.stdin.read()
+        elif args.block_file:
+            block = Path(args.block_file).read_text(encoding="utf-8")
+        try:
+            print(json.dumps(save(root, args.summary, args.focus, args.repo, args.loop, block), indent=2))
+        except SaveError as e:
+            print(json.dumps({"error": str(e)}))
+            return 2
+        return 0
+    if args.cmd == "show":
+        print(show(root))
+    elif args.cmd == "path":
         print(ram_rel(root))
     elif args.cmd == "ensure":
         print(ensure(root).relative_to(root))
