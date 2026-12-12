@@ -1,0 +1,260 @@
+{
+ "conversation_id": "11111111-2222-3333-4444-555555555555",
+ "title": "Brokers explained",
+ "create_time": 1799143200.4,
+ "update_time": 1799143700.4,
+ "current_node": "a4",
+ "mapping": {
+  "root": {
+   "id": "root",
+   "parent": null,
+   "children": [
+    "sys"
+   ],
+   "message": null
+  },
+  "sys": {
+   "id": "sys",
+   "parent": "root",
+   "children": [
+    "p1",
+    "p1b"
+   ],
+   "message": {
+    "id": "sys",
+    "author": {
+     "role": "system"
+    },
+    "create_time": null,
+    "recipient": "all",
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "You are a helper"
+     ]
+    },
+    "metadata": {
+     "is_visually_hidden_from_conversation": true
+    }
+   }
+  },
+  "p1": {
+   "id": "p1",
+   "parent": "sys",
+   "children": [
+    "a1"
+   ],
+   "message": {
+    "id": "p1",
+    "author": {
+     "role": "user"
+    },
+    "create_time": 1799143200.4,
+    "recipient": "all",
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "tell me about brokerz"
+     ]
+    },
+    "metadata": {}
+   }
+  },
+  "a1": {
+   "id": "a1",
+   "parent": "p1",
+   "children": [],
+   "message": {
+    "id": "a1",
+    "author": {
+     "role": "assistant"
+    },
+    "create_time": 1799143205.4,
+    "recipient": "all",
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "Abandoned answer"
+     ]
+    },
+    "metadata": {}
+   }
+  },
+  "p1b": {
+   "id": "p1b",
+   "parent": "sys",
+   "children": [
+    "a2",
+    "a2b"
+   ],
+   "message": {
+    "id": "p1b",
+    "author": {
+     "role": "user"
+    },
+    "create_time": 1799143260.4,
+    "recipient": "all",
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "tell me about brokers"
+     ]
+    },
+    "metadata": {}
+   }
+  },
+  "a2": {
+   "id": "a2",
+   "parent": "p1b",
+   "children": [],
+   "message": {
+    "id": "a2",
+    "author": {
+     "role": "assistant"
+    },
+    "create_time": 1799143270.4,
+    "recipient": "all",
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "Regenerated away"
+     ]
+    },
+    "metadata": {}
+   }
+  },
+  "a2b": {
+   "id": "a2b",
+   "parent": "p1b",
+   "children": [
+    "tool"
+   ],
+   "message": {
+    "id": "a2b",
+    "author": {
+     "role": "assistant"
+    },
+    "create_time": 1799143280.4,
+    "recipient": "all",
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "# Brokers\n\n**A broker** passes messages on.\n\nThink of a post office: it sorts, then delivers."
+     ]
+    },
+    "metadata": {}
+   }
+  },
+  "tool": {
+   "id": "tool",
+   "parent": "a2b",
+   "children": [
+    "p2"
+   ],
+   "message": {
+    "id": "tool",
+    "author": {
+     "role": "assistant"
+    },
+    "create_time": 1799143281.4,
+    "recipient": "web",
+    "content": {
+     "content_type": "code",
+     "parts": [
+      "search('brokers')"
+     ]
+    },
+    "metadata": {}
+   }
+  },
+  "p2": {
+   "id": "p2",
+   "parent": "tool",
+   "children": [
+    "a3"
+   ],
+   "message": {
+    "id": "p2",
+    "author": {
+     "role": "user"
+    },
+    "create_time": 1799143320.4,
+    "recipient": "all",
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "and topics?"
+     ]
+    },
+    "metadata": {}
+   }
+  },
+  "a3": {
+   "id": "a3",
+   "parent": "p2",
+   "children": [
+    "p3"
+   ],
+   "message": {
+    "id": "a3",
+    "author": {
+     "role": "assistant"
+    },
+    "create_time": 1799143330.4,
+    "recipient": "all",
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "**A topic** is a named channel."
+     ]
+    },
+    "metadata": {}
+   }
+  },
+  "p3": {
+   "id": "p3",
+   "parent": "a3",
+   "children": [
+    "a4"
+   ],
+   "message": {
+    "id": "p3",
+    "author": {
+     "role": "user"
+    },
+    "create_time": 1799143440.4,
+    "recipient": "all",
+    "content": {
+     "content_type": "multimodal_text",
+     "parts": [
+      {
+       "asset_pointer": "file"
+      },
+      "Just one line. What is a partition?"
+     ]
+    },
+    "metadata": {}
+   }
+  },
+  "a4": {
+   "id": "a4",
+   "parent": "p3",
+   "children": [],
+   "message": {
+    "id": "a4",
+    "author": {
+     "role": "assistant"
+    },
+    "create_time": null,
+    "recipient": "all",
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "A partition is an ordered slice of a topic."
+     ]
+    },
+    "metadata": {}
+   }
+  }
+ }
+}
