@@ -207,10 +207,11 @@ def brief(root: Path, topic: str, today: date) -> list[str]:
     current = next((m for m in plan.modules if not m.closed), None)
 
     if is_open:
-        first = [title, "open topic", f"{len({la.norm(c) for _, _, c in plan.extras})} concepts covered"]
+        n = len({la.norm(c) for _, _, c in plan.extras})
+        first = [title, "open topic", f"{n} concept{'' if n == 1 else 's'} covered"]
     elif current:
         first = [title, _week(_field(general, "Pace"), today), f"{current.id} {current.name}".strip(),
-                 f"{len(current.left)} of {current.total} objectives left"]
+                 f"{len(current.left)} of {current.total} objective{'' if current.total == 1 else 's'} left"]
     else:
         first = [title, _week(_field(general, "Pace"), today), "every module is closed" if plan.modules else "no modules yet"]
 

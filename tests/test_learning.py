@@ -137,10 +137,14 @@ class Brief(Fixture):
         self.answers("caching", "w")
         self.assertEqual(["Weak (Quiz Player): caching 0/1", "Next up: caching (weakest)"], self.brief("backend")[4:])
 
+    def test_one_covered_concept_reads_right(self):
+        self.topic("backend", "# Backend\n\n**Source**: open\n", "## Covered\n- 2027-01-01 · here · tracing\n", self.rows("tracing"))
+        self.assertEqual("Backend · open topic · 1 concept covered", self.brief("backend")[0])
+
     def test_new_topic_with_nothing_done(self):
         self.topic("fresh", "# Fresh\n\n**Status**: active\n**Source**: drafted\n", "## M1 — One\n- [ ] M1.1 Do it\n", self.rows("a-thing") + "\n## Log\n")
         self.assertEqual([
-            "Fresh · M1 One · 1 of 1 objectives left", "Last: nothing yet", "Before: nothing yet", "Off-plan so far: none",
+            "Fresh · M1 One · 1 of 1 objective left", "Last: nothing yet", "Before: nothing yet", "Off-plan so far: none",
             "Weak (Quiz Player): none tested yet", "Next up: M1.1 Do it"], self.brief("fresh"))
 
     def test_tested_but_nothing_weak(self):
@@ -180,7 +184,7 @@ class Brief(Fixture):
     def test_current_module_done_but_not_closed(self):
         self.write("learning/onboarding/Study-Plan.md", "## M1 — Basics\n- [x] M1.1 Explain a log\n\n## M2 — Two\n- [ ] M2.1 Next one\n")
         b = self.brief()
-        self.assertIn("M1 Basics · 0 of 1 objectives left", b[0])
+        self.assertIn("M1 Basics · 0 of 1 objective left", b[0])
         self.assertEqual("Next up: M2.1 Next one", b[5])
 
     def test_on_the_job_line(self):
