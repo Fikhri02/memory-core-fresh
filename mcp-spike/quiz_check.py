@@ -4,8 +4,11 @@
 Stdlib only, so it runs under any python3 (Claude Code, Codex).
 
     python3 mcp-spike/quiz_check.py validate quiz/topics/solid.json
+    python3 mcp-spike/quiz_check.py concepts                     (score per learning concept; read-only)
+    python3 mcp-spike/quiz_check.py map-concepts --propose       (match older questions to concepts)
+    python3 mcp-spike/quiz_check.py map-concepts --confirm [--skip CONCEPT_OR_QUESTION ...]
 
-Prints {"ok": bool, "errors": [str]}; exit 0 when ok.
+validate prints {"ok": bool, "errors": [str], "warnings": [str]}; exit 0 when ok. A warning never fails it.
 """
 
 from __future__ import annotations
@@ -156,12 +159,12 @@ def validate_quiz(root: Path, rel: str) -> dict:
     try:
         data = json.loads(path.read_text())
     except OSError:
-        return {"ok": False, "errors": [f"{rel} not found"]}
+        return {"ok": False, "errors": [f"{rel} not found"], "warnings": []}
     except ValueError as e:
-        return {"ok": False, "errors": [f"unreadable JSON: {e}"]}
+        return {"ok": False, "errors": [f"unreadable JSON: {e}"], "warnings": []}
     errors: list[str] = []
     if not isinstance(data, dict):
-        return {"ok": False, "errors": ["a quiz file is a JSON object"]}
+        return {"ok": False, "errors": ["a quiz file is a JSON object"], "warnings": []}
     if data.get("schema") != "quiz/v1":
         errors.append("schema must be quiz/v1")
     for key in ("id", "title"):
@@ -221,17 +224,42 @@ def validate_quiz(root: Path, rel: str) -> dict:
             src = q.get("source")
             if isinstance(src, str) and src and _note_is_confidential(root, src):
                 errors.append(f"{qid} cites confidential note {src}; tag the quiz confidential")
-    return {"ok": not errors, "errors": errors}
+    return {"ok": not errors, "errors": errors, "warnings": _unknown_concepts(root, questions)}
 
 
-def main(argv: list[str]) -> int:
-    if len(argv) != 3 or argv[1] != "validate":
+def _unknown_concepts(root: Path, questions: list) -> list[str]:
+    """A concept nobody knows would never reach a rating, so say so; it is not a broken quiz."""
+    named = [(q.get("id"), q["concept"]) for q in questions if isinstance(q, dict) and q.get("concept")]
+    if not named:
+        return []
+    import learning_anchors
+    import quiz_concepts
+    known = quiz_concepts.known(root)
+    return [f"{qid}: concept {c!r} is not an anchor or a concept in any topic" for qid, c in named
+            if learning_anchors.norm(str(c)) not in known]
+
+
+def main(argv: list[str], root: Path | None = None) -> int:
+    root = root or Path(__file__).resolve().parents[1]
+    args = argv[1:]
+    if len(args) == 2 and args[0] == "validate":
+        result = validate_quiz(root, args[1])
+        print(json.dumps(result))
+        return 0 if result["ok"] else 1
+    mapping = args[:1] == ["map-concepts"]
+    confirm = mapping and args[1:2] == ["--confirm"] and (len(args) == 2 or (args[2] == "--skip" and len(args) > 3))
+    if args != ["concepts"] and args != ["map-concepts", "--propose"] and not confirm:
         print(__doc__.strip(), file=sys.stderr)
         return 2
-    root = Path(__file__).resolve().parents[1]
-    result = validate_quiz(root, argv[2])
-    print(json.dumps(result))
-    return 0 if result["ok"] else 1
+    import quiz_concepts
+    try:
+        result = ({"confirmed": quiz_concepts.confirm(root, skip=args[3:])} if confirm
+                  else quiz_concepts.propose(root) if mapping else quiz_concepts.concepts(root))
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":
