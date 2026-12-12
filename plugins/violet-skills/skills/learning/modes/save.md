@@ -26,14 +26,15 @@ already loaded.
 
 ## Protocol
 
-`learning.py` below is `python3 mcp-spike/learning.py`.
+`learning.py` below is `python3 mcp-spike/learning.py`. Put every value in single quotes, with any `'` inside it written as
+`'\''`: inside double quotes the shell would run backticks and `$`.
 
 ### Step 1: Gather the Session
 
 - [ ] List every topic worked on this session; there may be more than one. Ask only when it isn't clear
 - [ ] Take the concepts from the session trace (`learning-trace.md` in the session's scratch folder, written by the learn and revise modes), or from the
       conversation when there is none
-- [ ] Give each concept one id. Run `learning.py anchor get "{concept}" …` and reuse the id it returns for an
+- [ ] Give each concept one id. Run `learning.py anchor get '{concept}' …` and reuse the id it returns for an
       `exact` match, or an existing `Progress.md` row for the same thing, before making a new kebab-case id
 - [ ] Decide which topic each concept belongs to: the planned topic when it is in that plan or ticks one of its
       objectives, otherwise the open topic that fits. When nothing fits, propose a new open topic, never a catch-all
@@ -52,7 +53,7 @@ For each topic:
 
   ```
   - [here] learn — covered: {concept}, {concept} · ticked: M2.1 · off-plan: {concept}
-  - [here] revise — {concept}, {concept}
+  - [here] revise — {concept}, {concept} · off-plan: {concept}
   ```
 
   Leave out the parts that are empty. A session with both kinds gets one bullet for each
@@ -79,11 +80,12 @@ For each concept in the trace:
 
 | The trace says | Do |
 |---|---|
-| a knowledge hook was used | `learning.py anchor freeze {id} "{term typed}" --wording "{the one-line definition}"` |
-| no anchor, and an example was taught | `learning.py anchor add {id} --hook "…" --wording "…" --example "…" --from "here · {date}"` |
-| an anchor, and a different example also came up | `learning.py anchor seen {id} "{date} here used {example}, not adopted"` |
+| a knowledge hook was used | `learning.py anchor freeze {id} '{term typed}' --wording '{the one-line definition}'` |
+| a `near` candidate, or one picked from several, was used | the `anchor freeze` line with `--ref '{the candidate's label}'` |
+| no anchor, and an example was taught | `learning.py anchor add {id} --hook '…' --wording '…' --example '…' --from 'here · {date}'` |
+| an anchor, and a different example also came up | `learning.py anchor seen {id} '{date} here used {example}, not adopted'` |
 | the user said they prefer the new example | the `anchor add` line with `--replace` |
-| the user typed another name for it | `learning.py anchor alias {id} "{term typed}"` |
+| the user typed another name for it | `learning.py anchor alias {id} '{term typed}'` |
 
 - [ ] A hook is one memorable picture in the words used this session. When nothing memorable came up, ask for
       nothing and add nothing

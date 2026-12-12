@@ -116,6 +116,67 @@ class Digest(unittest.TestCase):
     def test_citation_markers_are_dropped(self):
         self.assertEqual("Brokers sort mail.", self.strip("Brokers sort mail\ue200cite\ue202turn0search1\ue201."))
 
+    def test_the_script_survives_being_typed_again(self):
+        source = SCRIPT.read_text(encoding="utf-8")
+        self.assertTrue(source.isascii(), [c for c in source if ord(c) > 127][:5])
+        self.assertEqual("ok", self.js("return lc.check();"))
+
+    def test_marked_names_stay_readable(self):
+        mark = lambda kind, body: f"\ue200{kind}\ue202{body}\ue201"
+        out = self.strip(f"A **{mark('entity', '["software","RabbitMQ","a broker"]')}** queue{mark('filecite', 'turn0file1')}, "
+                         f"{mark('entity', 'broken')} and {mark('newkind', 'x')}.")
+        self.assertEqual("A **RabbitMQ** queue, [entity] and [newkind].", out)
+
+    def parts(self, *parts, role="assistant", **message_fields):
+        conv = conversation(("user", "teach me"), (role, "x"))
+        conv["mapping"]["n1"]["message"]["content"] = {"content_type": "multimodal_text", "parts": list(parts)}
+        conv["mapping"]["n1"]["message"].update(message_fields)
+        return self.digest(conv)
+
+    def test_spoken_words_are_read(self):
+        d = self.parts({"content_type": "audio_transcription", "text": "A broker is a post office."},
+                       {"content_type": "audio_asset_pointer", "asset_pointer": "x"})
+        self.assertIn("A broker is a post office.", d["text"])
+        self.assertEqual((2, 0), (d["newMessages"], d["unread"]))
+
+    def test_what_cannot_be_read_is_said(self):
+        d = self.parts("Look:", {"content_type": "image_asset_pointer"}, {"content_type": "something_new"}, role="user")
+        self.assertIn("Look:\n[image]\n[something_new]", d["text"])
+        self.assertEqual(2, d["unread"])
+
+    def test_canvas_documents_are_read(self):
+        body = json.dumps({"name": "broker-notes", "type": "document", "content": "# Brokers\n\nA **broker** passes messages."})
+        conv = conversation(("user", "write notes"), ("assistant", "x"), ("assistant", "y"))
+        conv["mapping"]["n1"]["message"].update(recipient="canmore.create_textdoc", content={"content_type": "code", "text": body})
+        conv["mapping"]["n2"]["message"].update(recipient="canmore.update_textdoc", content={"content_type": "code", "text": "{}"})
+        d = self.digest(conv)
+        self.assertIn("[canvas: broker-notes]", d["text"])
+        self.assertIn("A **broker** passes messages.", d["text"])
+        self.assertIn("[canvas edit]", d["text"])
+        self.assertEqual((3, 1), (d["newMessages"], d["unread"]))
+
+    def test_last_is_the_newest_time(self):
+        conv = conversation(("user", "q"), ("assistant", "a"))
+        conv["mapping"]["n1"]["message"]["create_time"] = 1799143195          # stamped before its question
+        d = self.digest(conv)
+        self.assertEqual(0, self.digest(conv, d["last"])["newMessages"])
+
+    def test_day_is_local(self):
+        conv = conversation(("user", "q"), ("assistant", "a"))                # 10:00 UTC
+        for zone, day in (("Pacific/Kiritimati", "2027-01-06"), ("Asia/Kuala_Lumpur", "2027-01-05")):
+            self.assertEqual(day, self.js("process.env.TZ = input.zone; return lc.digest(input.conv, null).day;", conv=conv, zone=zone))
+
+    def test_code_inside_boxes_and_grids(self):
+        out = self.strip("<box>\n```csharp\nvar a = 1;\n```\n</box>\n\nAfter <b>the</b> box.")
+        self.assertEqual("> ```csharp\n> var a = 1;\n> ```\n\nAfter the box.", out)
+        d = self.digest(conversation(("user", "q"), ("assistant", "<box>\n```csharp\nvar a = 1;\n```\n</box>\n\n**Broker** passes mail.")))
+        self.assertIn("**Broker** passes mail.", d["text"])
+        out = self.strip("<grid columns={2}>\n<grid-item>\n```csharp\nvar a = 1;\nvar b = 2;\n```\n</grid-item>\n<grid-item>two</grid-item>\n</grid>")
+        self.assertIn("| `var a = 1; var b = 2;` | two |", out)
+
+    def test_longer_fences(self):
+        self.assertEqual("````md\n```csharp\n<box>\n```\n````\nafter", self.strip("````md\n```csharp\n<box>\n```\n````\n<b>after</b>"))
+
     def long(self, answers=30):
         turns = []
         for i in range(answers):
@@ -148,6 +209,11 @@ class Digest(unittest.TestCase):
         prompt = "p" * 9000
         self.assertIn(prompt, self.digest(conversation(("user", prompt), ("assistant", "ok")))["text"])
 
+    def test_what_the_page_shows(self):
+        page = ("let text; globalThis.document = {createElement: () => ({append(k) { this.kid = k; }}), body: {replaceChildren(a) { text = a.kid.textContent; }}};"
+                "return input.values.map(v => { lc.show(v); return text; });")
+        self.assertEqual(["ok", '{"id":"x"}\n\nhello'], self.js(page, values=["ok", {"id": "x", "text": "hello"}]))
+
     # ── the list ──
 
     def test_lists_only_newer_chats(self):
@@ -160,8 +226,28 @@ class Digest(unittest.TestCase):
         def page(first, n):
             return {"items": [{"id": f"{i:08d}-2222-3333-4444-555555555555", "title": "t", "update_time": "2027-01-05T10:00:00Z"} for i in range(first, first + n)]}
         base = "/backend-api/conversations?offset={}&limit=100&order=updated"
-        r = self.listing({"/api/auth/session": {"accessToken": TOKEN}, base.format(0): page(0, 100), base.format(100): page(100, 3)})
-        self.assertEqual((103, 3), (len(r["out"]["chats"]), len(r["calls"])))
+        r = self.listing({"/api/auth/session": {"accessToken": TOKEN}, base.format(0): page(0, 100), base.format(100): page(100, 3),
+                          base.format(103): {"items": []}})
+        self.assertEqual((103, 4), (len(r["out"]["chats"]), len(r["calls"])))
+
+    def test_short_pages_do_not_end_the_list(self):
+        def page(first, n, when="2027-01-05T10:00:00Z"):
+            return {"items": [{"id": f"{i:08d}-2222-3333-4444-555555555555", "title": "t", "update_time": when} for i in range(first, first + n)]}
+        base = "/backend-api/conversations?offset={}&limit=100&order=updated"
+        r = self.listing({"/api/auth/session": {"accessToken": TOKEN}, base.format(0): page(0, 28), base.format(28): page(28, 28),
+                          base.format(56): page(56, 5, "2026-12-01T00:00:00Z")})
+        self.assertEqual(56, len(r["out"]["chats"]))
+
+    def test_a_chat_without_a_time_is_still_offered(self):
+        r = self.listing(self.routes({"id": ID, "title": "No time", "update_time": None}), since="2026-01-01T00:00:00Z")
+        self.assertEqual([r["out"]["at"]], [c["update_time"] for c in r["out"]["chats"]])
+
+    def test_an_unknown_reply_is_an_error_not_nothing_new(self):
+        ask = "try { return await lc.client(fake).list({since: '2027-01-01T00:00:00Z', marks: {}}); } catch (e) { return e.message; }"
+        got = self.js(ask, routes={"/api/auth/session": {"accessToken": TOKEN}, "/backend-api/conversations": {"results": []}})
+        self.assertEqual("/backend-api/conversations came back in a shape this script does not know", got)
+        got = self.js("return await lc.client(fake).digest(input.id, null);", id=ID, routes=self.routes(**{f"/backend-api/conversation/{ID}": {"nodes": []}}))
+        self.assertIn("shape this script does not know", got["error"])
 
     def test_moved_update_time_without_new_messages(self):
         item = {"id": ID, "title": "Renamed", "update_time": "2027-01-06T00:00:00Z"}
@@ -187,6 +273,17 @@ class Digest(unittest.TestCase):
         self.assertEqual("unknown", self.listing(self.routes(main), paths={"projects": "", "chats": ""})["out"]["projects"])
         self.assertEqual("unknown", self.listing(self.routes(main), paths=paths)["out"]["projects"])     # the listing failed
 
+    def test_project_chats_have_their_own_date(self):
+        paths = {"projects": "/backend-api/fake/projects", "chats": "/backend-api/fake/{id}/chats"}
+        extra = {"/backend-api/fake/projects": {"items": [{"id": "g-p-abc123", "name": "Login study"}]},
+                 "/backend-api/fake/g-p-abc123/chats": {"items": [{"id": OTHER, "title": "Realms", "update_time": "2026-12-20T00:00:00Z"}]}}
+        ask = ("return await lc.client(fake, input.paths).list({since: '2027-01-01T00:00:00Z', projectsSince: '2026-12-01T00:00:00Z', marks: {}});")
+        got = self.js(ask, routes=self.routes(**extra), paths=paths)
+        self.assertEqual(["Realms"], [c["title"] for c in got["chats"]])
+        self.assertEqual(got["at"], got["projectsAt"])
+        failed = self.js(ask, routes=self.routes(), paths=paths)
+        self.assertEqual(("unknown", "2026-12-01T00:00:00Z"), (failed["projects"], failed["projectsAt"]))   # it does not move
+
     def test_needs_a_start_date(self):
         r = self.js("try { await lc.client(fake).list({since: null, marks: {}}); return 'ran'; } catch (e) { return [e.message, calls.length]; }")
         self.assertEqual(["list needs a since date", 0], r)
@@ -208,9 +305,9 @@ class Digest(unittest.TestCase):
         routes = self.routes({"id": ID, "title": "New", "update_time": "2027-01-05T10:09:00Z"})
         r = self.js("const c = lc.client(fake); await c.list({since: '2027-01-01T00:00:00Z', marks: {[input.id]: '2027-01-02T00:00:00Z'}});"
                     "await c.digest(input.id, null); return calls.map(x => ({...x, ok: lc.allowed(x.url, x.method)}));", routes=routes, id=ID)
-        self.assertEqual(4, len(r))                                     # session once, list, two reads
+        self.assertEqual(5, len(r))                                     # session once, two pages, two reads
         self.assertTrue(all(c["ok"] and c["method"] == "GET" for c in r), r)
-        self.assertEqual([None] + [f"Bearer {TOKEN}"] * 3, [c["auth"] for c in r])
+        self.assertEqual([None] + [f"Bearer {TOKEN}"] * 4, [c["auth"] for c in r])
 
     def test_bad_id_never_reaches_fetch(self):
         r = self.js("const out = await lc.client(fake).digest('../memories', null); return {out, calls};", routes=self.routes())

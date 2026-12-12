@@ -122,7 +122,10 @@ def _read(root: Path) -> str | None:
 
 
 def load(root: Path) -> dict[str, Anchor]:
-    return {id: _parse(id, lines) for id, lines in _blocks(_read(root) or "")[1]}
+    out: dict[str, Anchor] = {}
+    for id, lines in _blocks(_read(root) or "")[1]:
+        out.setdefault(id, _parse(id, lines))                     # two entries with one name: the first wins
+    return out
 
 
 def canonical(anchors: dict[str, Anchor], name: str) -> str | None:
@@ -352,7 +355,8 @@ def _names_of(h: Hook) -> list[str]:
 
 
 def freeze(root: Path, id: str, term: str, ref: str | None = None, wording: str = "", today: str | None = None) -> Anchor:
-    """Copy a knowledge hook into anchors.md word for word. ref (a label or an example) picks one of several."""
+    """Copy a knowledge hook into anchors.md word for word. ref (a label or an example) picks one of several.
+    A hook for something wider than the concept ("DI lifetimes" for "transient di") lends its picture, not its name."""
     today = today or date.today().isoformat()
     anchors = load(root)
     id = canonical(anchors, id) or slug(id)
@@ -370,7 +374,8 @@ def freeze(root: Path, id: str, term: str, ref: str | None = None, wording: str 
     if len({h.hook for h in hits}) > 1:
         raise ValueError(f"'{ref or term}' matches several hooks, name one with ref: " + "; ".join(h.label for h in hits))
     hit = hits[0]
-    known = _with_aliases(anchors, id, [term, *_names_of(hit)], strict=False)
+    same = not ref or bool(_matching([hit], names))
+    known = _with_aliases(anchors, id, [term, *(_names_of(hit) if same else ())], strict=False)
     return _save(root, Anchor(id, known, hit.hook, _line(wording) or (old.wording if old else ""), hit.example,
                               f"knowledge {hit.kind} · {Path(hit.note).name} · frozen {today}", _with_seen(old)))
 

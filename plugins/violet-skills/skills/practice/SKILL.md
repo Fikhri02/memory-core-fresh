@@ -67,7 +67,7 @@ so and stop. Bash PATH may need `/opt/homebrew/bin:/usr/local/bin:/usr/local/sha
 - [ ] **Step 1**: Pick two topics. While the user has a dated reading list in their context (`context/40-personal.md`), its topics (minimal API
       + validation, DI lifetimes, async/concurrency, EF Core queries and paging, a resilient HTTP call,
       a cache, LINQ transforms, fixing a bug in given code, refactoring to a pattern). After it ends: rotate,
-      weighted by **misses** (Step 6 of report). A due variant (a miss 2–3 days ago) takes one slot.
+      weighted by **misses** (Step 3 of report). A due variant (a miss 2–3 days ago) takes one slot.
       Never repeat an exercise already in `exercises/`. The slug (the id without its date) must be unique
       across `exercises/`: a variant gets its own slug (`lru-cache-2`, `retry-circuit-breaker`)
 - [ ] **Step 2**: Write both exercises in the shape above. Context from the user's own non-confidential projects (the ones named in

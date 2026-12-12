@@ -95,6 +95,30 @@ class Wiring(unittest.TestCase):
             source = read(ROOT / "mcp-spike/learning.py") + read(ROOT / "mcp-spike/quiz_check.py")
             self.assertIn(f'"{flag}"', source, flag)
 
+    def test_values_are_single_quoted_on_the_command_line(self):
+        """A chat title or example can hold backticks and $, which the shell runs inside double quotes."""
+        for path in (SKILL / "modes").glob("*.md"):
+            for span in re.findall(r"`([^`]*(?:learning\.py|anchor (?:add|seen|alias|freeze|get)|chatgpt (?:mark|listed))[^`]*)`", read(path)):
+                self.assertNotIn('"', span, path.name)
+        self.assertIn("single quotes", read(SKILL / "modes/log-chatgpt.md"))
+        self.assertIn("single quotes", read(SKILL / "modes/save.md"))
+
+    @unittest.skipUnless(spec_loader, "PyYAML is not installed")
+    def test_every_tool_is_told_that_editing_is_not_revising(self):
+        """The other adapters print no skill description, only three rules and the start of each first step."""
+        import codex_adapter
+        import generic_adapter
+        path = next(p for p in (ROOT / "memory-core.yaml", ROOT / "memory-core-template.yaml") if p.is_file())
+        spec = spec_loader.load_spec(path)
+        codex = codex_adapter._skill_section("learning", spec.skills["learning"])
+        generic = generic_adapter._full_skills_block(spec)
+        for text in (codex, generic[generic.index("### Learning"):].split("\n### ", 1)[0]):
+            for said in ("revise this doc", "I want to learn why", "The first anchor wins", "never by hand"):
+                self.assertIn(said, text)
+        for name in ("learn", "revise"):
+            first = spec.skills["learning"].raw["commands"][name]["protocol"][0]["description"]
+            self.assertIn("Only as a command", first[:50])
+
     def test_old_rules_are_gone(self):
         texts = {p.name: read(p) for p in [*SKILL.rglob("*.md"), ROOT / "learning/README.md"]}
         texts["save-project-management"] = read(ROOT / "plugins/violet-skills/skills/save-project-management/modes/save.md")

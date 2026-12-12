@@ -23,14 +23,14 @@ Anything missing, or a file you can't read: reply only `Need Mode, Draft, Style,
 
 Each anchor line has `term`, `id`, `hook`, `wording`, `example`, `source` and `candidates`. A concept has an
 anchor when `hook` isn't empty. With source `near`, its candidates are possible anchors: the plan should
-use one or say why it doesn't fit. With source `section` or `none` there is no anchor to keep.
+use one or say why it doesn't fit. The same goes for an anchor whose `match` is `partial`. With source `section` or `none` there is no anchor to keep.
 
 ## Mode plan
 
 Read the Draft, the Style, the Anchors and `Projects.md` in the Topic folder. Make exactly these five checks:
 
 1. **Order.** The outline follows the Deep dive order. A part may be missing; nothing may be out of place.
-2. **Opening problem.** It's set in a project named in `Projects.md`. When that file lists none, the plan says
+2. **Opening problem.** It's set in a project named in `Projects.md`. When nothing there fits, the plan says
    the example is generic.
 3. **Anchors.** Each concept in scope that has an anchor has its hook quoted word for word in the plan, and no
    other example or analogy is planned for that concept.

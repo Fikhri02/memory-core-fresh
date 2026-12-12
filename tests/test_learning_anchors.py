@@ -196,6 +196,19 @@ class Writing(Fixture):
         with self.assertRaises(ValueError):
             la.freeze(self.root, "signalr", "signalr")
 
+    def test_freeze_of_a_broader_hook_keeps_its_name_out(self):
+        a = la.freeze(self.root, "transient-di", "transient di", ref="DI lifetimes")
+        self.assertIn("paper cup", a.hook)
+        self.assertEqual((), a.aliases)                                  # "DI lifetimes" is a wider concept
+        self.assertEqual("di-lifetimes", la.get(self.root, "DI lifetimes")["id"])
+
+    def test_two_entries_with_one_name_the_first_wins(self):
+        (self.root / "learning").mkdir(exist_ok=True)
+        (self.root / la.ANCHORS).write_text("# Anchors\n\n## saga\n- **Hook**: first\n\n## saga\n- **Hook**: second\n", encoding="utf-8")
+        la.alias(self.root, "saga", "sagas rule")
+        text = (self.root / la.ANCHORS).read_text(encoding="utf-8")
+        self.assertEqual(("first", 1, 1), (la.load(self.root)["saga"].hook, text.count("first"), text.count("second")))
+
     def test_partial_anchor_is_found_before_a_fresh_example(self):
         la.add(self.root, "cqrs-pattern", "two counters", "w", "e", "here")
         r = la.get(self.root, "cqrs")

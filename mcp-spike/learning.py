@@ -11,7 +11,7 @@
     python3 mcp-spike/learning.py anchor seen ID TEXT
     python3 mcp-spike/learning.py chatgpt state
     python3 mcp-spike/learning.py chatgpt mark --id ID --title T --last TIME --topic TOPIC
-    python3 mcp-spike/learning.py chatgpt listed --at TIME
+    python3 mcp-spike/learning.py chatgpt listed --at TIME [--projects-at TIME]
 
 Stdlib only. A problem is one line on stderr and exit 1.
 """
@@ -45,12 +45,14 @@ _COMMENT = re.compile(r"<!--.*?-->", re.S)
 _MODULE = re.compile(r"^## (M\d+)\s*(?:[—–-]\s*)?(.*?)\s*$")
 _TASK = re.compile(r"^- \[([ xX])\] (.+?)\s*$")
 _JOB = re.compile(r"^J\d+\b")
-_DAY = re.compile(r"^### (\d{4}-\d{2}-\d{2})\s*$")
+_DAY = re.compile(r"^### (\d{4}-\d{2}-\d{2})\b")
 _LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) · ([^·]+?) · (.+?)(?: — .*)?$")
 _HERE = re.compile(r"^\[here\]\s+(\w+)\s+—\s+(.*)$", re.I)
 _CHAT = re.compile(r'^\[ChatGPT\]\s+"(.*)"\s+\([^()]*\)\s+—\s+(.*)$', re.I)
 _PACE = re.compile(r"(\d+)\s+weeks?\s+from\s+(\d{4}-\d{2}-\d{2})")
-_LISTED = re.compile(r"^\*\*Last listed\*\*:\s*(.*?)\s*$", re.M)
+_LISTED = re.compile(r"^\*\*Last listed\*\*:[ \t]*(.*?)[ \t]*$", re.M)
+_PROJECTS = re.compile(r"^\*\*Projects last listed\*\*:[ \t]*(.*?)[ \t]*$", re.M)
+_NOTE = re.compile(r"^Notes/[^/\\]+\.md$")
 
 
 # ── files ────────────────────────────────────────────────────────────────────────────────────
@@ -136,9 +138,11 @@ def _plan(text: str) -> Plan:
     return plan
 
 
-def _sessions(progress: str) -> list[tuple[date, str]]:
-    """Log bullets, oldest first. Days may be filed out of order; inside a day the file's order holds."""
+def _sessions(progress: str) -> tuple[list[tuple[date, str]], int]:
+    """(log bullets, oldest first; how many have no readable day). Days may be filed out of order;
+    inside a day the file's order holds."""
     out: list[tuple[date, str]] = []
+    undated = 0
     day: date | None = None
     inside = False
     for line in _COMMENT.sub("", progress).splitlines():
@@ -147,9 +151,12 @@ def _sessions(progress: str) -> list[tuple[date, str]]:
         elif line.startswith("### "):
             m = _DAY.match(line)
             day = _date(m[1]) if m else None
-        elif inside and day and line.startswith("- "):
-            out.append((day, line[2:].strip()))
-    return sorted(out, key=lambda s: s[0])
+        elif inside and line.startswith(("- ", "* ")):
+            if day:
+                out.append((day, line[2:].strip()))
+            else:
+                undated += 1
+    return sorted(out, key=lambda s: s[0]), undated
 
 
 def _short(names: str) -> str:
@@ -159,12 +166,13 @@ def _short(names: str) -> str:
 
 
 def _what(rest: str) -> str:
-    """`covered: a, b · ticked: M1.1 · off-plan: c` as one readable phrase."""
-    parts = dict(p.split(":", 1) for p in rest.split(" · ") if ":" in p)
-    parts = {k.strip().lower(): v for k, v in parts.items()}
+    """`covered: a, b · ticked: M1.1 · off-plan: c` as one readable phrase. A revision lists its concepts bare."""
+    pieces = rest.split(" · ")
+    parts = {k.strip().lower(): v for k, v in (p.split(":", 1) for p in pieces if ":" in p)}
     if not parts:
         return _short(rest)
-    said = [_short(parts["covered"])] if parts.get("covered") else []
+    bare = pieces[0] if ":" not in pieces[0] else ""
+    said = [_short(parts.get("covered") or bare)] if parts.get("covered") or bare else []
     if parts.get("ticked"):
         said.append(f"ticked {parts['ticked'].strip()}")
     if parts.get("off-plan") and not parts.get("covered"):
@@ -215,7 +223,7 @@ def brief(root: Path, topic: str, today: date) -> list[str]:
     else:
         first = [title, _week(_field(general, "Pace"), today), "every module is closed" if plan.modules else "no modules yet"]
 
-    sessions = _sessions(progress)
+    sessions, undated = _sessions(progress)
     last = [_session_line(s, today) for s in reversed(sessions[-2:])] + ["nothing yet"] * 2
 
     label = "Covered" if is_open else "Off-plan"
@@ -260,6 +268,8 @@ def brief(root: Path, topic: str, today: date) -> list[str]:
     since = chatgpt_state(root)["since"]
     if since and (days := (today - _moment(since).astimezone().date()).days) >= CHAT_STALE_DAYS:
         warnings.append(f"ChatGPT last logged {days} days ago")
+    if undated:
+        warnings.append(f"{undated} log entr{'y has' if undated == 1 else 'ies have'} no readable date")
     if (status := _field(general, "Status").lower()) in ("paused", "done"):
         warnings.append(f"topic {status}")
     return lines + ([" · ".join(warnings)] if warnings else [])
@@ -278,9 +288,18 @@ def _stub_note(root: Path, topic: str, concept: str, module: str, anchor: la.Anc
     return "\n".join(l for l in text.splitlines() if not re.search(r"\{[^}]*\}", l)) + "\n"
 
 
+def _note_for(folder: Path, concept: str, cell: str) -> tuple[str, str | None]:
+    """(what the Note cell should say, the note to create or None). Whatever the user put there is kept:
+    only an empty cell is filled in, and only the standard place is ever created."""
+    path, standard = health._note_path(cell), f"Notes/{la.slug(concept)}.md"
+    if path in NONE:
+        return standard, None if (folder / standard).is_file() else standard
+    return cell, path if _NOTE.match(path) and not (folder / path).is_file() else None
+
+
 def rate(root: Path, topic: str, apply: bool) -> list[dict]:
     """Ratings for this topic's concepts from quiz answers, written to every topic that lists them.
-    Returns the ratings that change. Concepts with no graded answer keep what they have."""
+    Returns the ratings that change, and the notes made for them. Concepts with no graded answer keep what they have."""
     _topic(root, topic)
     anchors = la.load(root)
     tested = qn.concepts(root)
@@ -295,23 +314,22 @@ def rate(root: Path, topic: str, apply: bool) -> list[dict]:
             for k, (concept, module, old, reviewed, cell) in rows[t]:
                 if k != key:
                     continue
-                path = health._note_path(cell)
-                inside = path not in NONE and ".." not in Path(path).parts and not Path(path).is_absolute()
-                note = path if inside else f"Notes/{la.slug(concept)}.md"
-                missing = not (root / "learning" / t / note).is_file()
+                folder = root / "learning" / t
+                noted, missing = _note_for(folder, concept, cell)
                 changed = health._rating(old) != score["rating"]
                 if changed:
                     change = changes.setdefault(key, {"concept": key, "from": old, "to": score["rating"], "right": score["right"],
-                                                      "total": score["total"], "topics": []})
+                                                      "total": score["total"], "topics": [], "notes": []})
                     change["topics"].append(t)
+                    if missing:
+                        change["notes"].append(f"learning/{t}/{missing}")
                 if apply and missing:
-                    _write(root / "learning" / t / note, _stub_note(root, t, concept, module, anchors.get(key)))
-                if apply and (changed or reviewed != score["last"] or missing):
-                    before = next(l for l in texts[t].splitlines() if l.startswith("|")
-                                  and [c.strip() for c in l.strip().strip("|").split("|")] == [concept, module, old, reviewed, cell])
-                    after = f"| {concept} | {module} | {score['rating']} | {score['last']} | {cell if inside else note} |"
+                    _write(folder / missing, _stub_note(root, t, concept, module, anchors.get(key)))
+                if apply and (changed or reviewed != score["last"] or noted != cell):
+                    before = next(l for l in texts[t].splitlines() if health.progress_rows(l) == [(concept, module, old, reviewed, cell)])
+                    after = f"| {concept} | {module} | {score['rating']} | {score['last']} | {noted} |"
                     texts[t] = texts[t].replace(before, after, 1)
-                    _write(root / "learning" / t / "Progress.md", texts[t])
+                    _write(folder / "Progress.md", texts[t])
     return list(changes.values())
 
 
@@ -332,21 +350,31 @@ def _utc(text: str) -> str:
     return _moment(text).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _readable(text: str) -> str | None:
+    """The time in UTC, or None for a blank or a hand edit that isn't a time with a zone."""
+    try:
+        return _utc(text)
+    except ValueError:
+        return None
+
+
 def _chat_rows(text: str) -> list[list[str]]:
-    rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in _COMMENT.sub("", text).splitlines() if l.startswith("|")]
+    rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in text.splitlines() if l.startswith("|")]
     return [r for r in rows if len(r) == 4 and r[0] != "Chat" and not health.SEPARATOR_CELL.match(r[0])]
 
 
 def chatgpt_state(root: Path) -> dict:
-    """What the page needs to list only new chats: when it was last listed, and how far each chat was read."""
+    """What the page needs to list only new chats: when chats, and chats inside Projects, were last listed, and how
+    far each chat was read. A time nobody can read counts as none, so its chat is offered again."""
     text = _text(root / CHAT_LOG)
-    m = _LISTED.search(_COMMENT.sub("", text))
-    return {"since": m[1] if m and m[1] not in NONE else None, "marks": {r[0]: r[2] for r in _chat_rows(text)}}
+    since, projects = (_readable(m[1]) if (m := line.search(text)) else None for line in (_LISTED, _PROJECTS))
+    return {"since": since, "projects_since": projects,
+            "marks": {r[0]: last for r in _chat_rows(text) if (last := _readable(r[2]))}}
 
 
 def _chat_log(root: Path) -> str:
     return _text(root / CHAT_LOG) or _text(root / CHAT_TEMPLATE) or (
-        f"# ChatGPT log\n\n**Last listed**: —\n\n{CHAT_HEADER}\n|------|-------|---------------------|-------|\n")
+        f"# ChatGPT log\n\n**Last listed**: —\n**Projects last listed**: —\n\n{CHAT_HEADER}\n|------|-------|---------------------|-------|\n")
 
 
 def _cell(text: str) -> str:
@@ -369,15 +397,19 @@ def chatgpt_mark(root: Path, id: str, title: str, last: str, topic: str) -> None
     _write(root / CHAT_LOG, "\n".join(lines) + "\n")
 
 
-def chatgpt_listed(root: Path, at: str) -> None:
-    """Every chat up to this time has been filed or set aside. It never moves back."""
-    when, since = _utc(at), chatgpt_state(root)["since"]
-    if since and _moment(since) >= _moment(when):
-        return
-    text = _chat_log(root)
+def chatgpt_listed(root: Path, at: str, projects_at: str | None = None) -> None:
+    """Every chat up to this time has been filed or set aside. Chats inside Projects have their own time, which stands
+    still while they can't be listed. Neither moves back."""
+    state, text = chatgpt_state(root), _chat_log(root)
     if not _LISTED.search(text):
         raise ValueError(f"{CHAT_LOG} has no '**Last listed**:' line")
-    _write(root / CHAT_LOG, _LISTED.sub(f"**Last listed**: {when}", text, count=1))
+    # UTC times in one format, so the later one also sorts later.
+    since = max(_utc(at), state["since"] or "")
+    projects = max(_utc(projects_at) if projects_at else "", state["projects_since"] or "") or "—"
+    text = re.sub(r"^\*\*Projects last listed\*\*:.*\n?", "", text, flags=re.M)
+    text = _LISTED.sub(f"**Last listed**: {since}\n**Projects last listed**: {projects}", text, count=1)
+    if text != _text(root / CHAT_LOG):
+        _write(root / CHAT_LOG, text)
 
 
 # ── command line ─────────────────────────────────────────────────────────────────────────────
@@ -415,7 +447,9 @@ def _parser() -> argparse.ArgumentParser:
     x = c.add_parser("mark")
     for name in ("--id", "--title", "--last", "--topic"):
         x.add_argument(name, required=True)
-    c.add_parser("listed").add_argument("--at", required=True)
+    x = c.add_parser("listed")
+    x.add_argument("--at", required=True)
+    x.add_argument("--projects-at")
     return p
 
 
@@ -433,7 +467,7 @@ def _run(o: argparse.Namespace) -> None:
         elif o.verb == "mark":
             chatgpt_mark(o.root, o.id, o.title, o.last, o.topic)
         else:
-            chatgpt_listed(o.root, o.at)
+            chatgpt_listed(o.root, o.at, o.projects_at)
     elif o.verb == "get":
         for term in o.terms:
             show({"term": term, **la.get(o.root, term)})

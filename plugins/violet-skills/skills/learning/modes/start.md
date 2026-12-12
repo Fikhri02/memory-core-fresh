@@ -99,12 +99,13 @@ design"), ask Step 3's question first: that's usually an open topic, and an open
 
 _Skipped for an open topic._
 
-- [ ] Look every concept up in one call: `python3 mcp-spike/learning.py anchor get "{concept}" "{concept}" …`
+- [ ] Look every concept up in one call: `python3 mcp-spike/learning.py anchor get '{concept}' '{concept}' …`
 - [ ] `knowledge` with a hook that plainly fits → nothing to do; it's found again when it's needed
 - [ ] `near`, or several `candidates` → list them once and ask which are the same concept. For each yes, run
-      `python3 mcp-spike/learning.py anchor freeze {concept} "{concept}" --ref "{the candidate's label}"`
+      `python3 mcp-spike/learning.py anchor freeze {concept} '{concept}' --ref '{the candidate's label}'`, then
+      `anchor alias {concept} '{the candidate's label}'` so the label finds it too
 - [ ] A concept that another topic has under a different name → keep one id:
-      `python3 mcp-spike/learning.py anchor alias {id} "{other name}"`
+      `python3 mcp-spike/learning.py anchor alias {id} '{other name}'`
 
 ### Step 6: Link Projects
 

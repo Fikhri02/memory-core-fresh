@@ -160,6 +160,29 @@ class Brief(Fixture):
         self.write("learning/onboarding/Progress.md", self.read("learning/onboarding/Progress.md") + f"\n### 2027-01-06\n- {text}\n")
         self.assertEqual("Last: 6 Jan, " + text[:100] + "…", self.brief()[1])
 
+    def add_log(self, text):
+        self.write("learning/onboarding/Progress.md", self.read("learning/onboarding/Progress.md") + text)
+
+    def test_a_day_heading_with_more_after_the_date_counts(self):
+        self.add_log("\n### 2027-01-06 (evening)\n* [here] revise — partitions\n")
+        self.assertEqual("Last: 6 Jan, here, revise — partitions", self.brief()[1])
+
+    def test_entries_without_a_readable_day_are_reported(self):
+        self.add_log("\n### 6 Jan 2027\n- [here] revise — partitions\n- [here] learn — covered: saga\n")
+        self.assertIn("tell me about brokers", self.brief()[1])
+        self.assertIn("2 log entries have no readable date", self.brief()[-1])
+        self.add_log("\n## Other notes\n- not a session\n")
+        self.assertIn("2 log entries have no readable date", self.brief()[-1])
+
+    def test_a_revision_that_filed_something_new_names_everything(self):
+        self.add_log("\n### 2027-01-06\n- [here] revise — partitions, brokers · off-plan: saga\n")
+        self.assertEqual("Last: 6 Jan, here, revise — partitions, brokers, off-plan saga", self.brief()[1])
+
+    def test_a_hand_edited_chat_log_does_not_stop_the_brief(self):
+        for value in ("2027-01-05T10:05", "2027-01-05", "soon", ""):
+            self.write("learning/chatgpt-log.md", f"# ChatGPT log\n\n**Last listed**: {value}\n\n{ln.CHAT_HEADER}\n|---|---|---|---|\n")
+            self.assertEqual(6, len(self.brief()), value)
+
     def test_title_with_separators_and_long_concept_list(self):
         self.write("learning/onboarding/Progress.md", self.read("learning/onboarding/Progress.md") +
                    '\n### 2027-01-06\n- [ChatGPT] "a — b · c (x)" (1234abcd) — covered: a, b, c, d, e, f\n')
@@ -226,7 +249,8 @@ class Rate(Fixture):
     def test_rate_writes_every_topic_and_alias(self):
         self.two_topics()
         got = ln.rate(self.root, "a", apply=True)
-        self.assertEqual([{"concept": "liskov", "from": "—", "to": "solid", "right": 4, "total": 4, "topics": ["a", "b"]}], got)
+        self.assertEqual([{"concept": "liskov", "from": "—", "to": "solid", "right": 4, "total": 4, "topics": ["a", "b"],
+                           "notes": ["learning/a/Notes/liskov.md", "learning/b/Notes/liskov-substitution.md"]}], got)
         for slug, name in (("a", "liskov"), ("b", "liskov-substitution")):
             self.assertIn(f"| {name} | M2 | solid | 2027-01-05 | Notes/{name}.md |", self.read(f"learning/{slug}/Progress.md"))
 
@@ -280,15 +304,41 @@ class Rate(Fixture):
         self.assertEqual([], ln.rate(self.root, "a", apply=True))
         self.assertIn("| solid | 2027-01-09 |", self.read("learning/a/Progress.md"))
 
+    def noted(self, cell, slug="a"):
+        """Rate a topic whose Note cell is `cell`: (the cell afterwards, the topic's files, the reported change)."""
+        la.add(self.root, "liskov", "h", "w", "e", "here", replace=True)
+        self.topic(slug, "# A\n", "", HEAD + f"| liskov | M2 | — | — |{cell}|\n")
+        self.answers("liskov", "r", "r", "r", "r", day=2)
+        got = ln.rate(self.root, slug, apply=True)
+        row = next(l for l in self.read(f"learning/{slug}/Progress.md").splitlines() if l.startswith("| liskov"))
+        files = sorted(str(p.relative_to(self.root / "learning" / slug)) for p in (self.root / "learning" / slug).rglob("*") if p.is_file())
+        return row.split("|")[5].strip(), [f for f in files if f not in ("General.md", "Study-Plan.md", "Progress.md")], got[0]
+
+    def test_rate_keeps_a_link_to_another_topics_note(self):
+        self.write("learning/arch/Notes/liskov.md", "shared\n")
+        self.assertEqual(("../arch/Notes/liskov.md", []), self.noted(" ../arch/Notes/liskov.md ")[:2])
+
+    def test_rate_makes_no_file_from_a_cell_that_is_not_a_path(self):
+        for i, cell in enumerate((" [[liskov]] ", " n/a ", " TBD ", " https://example.com/x ", " Notes/liskov ")):
+            with self.subTest(cell=cell):
+                self.assertEqual((cell.strip(), []), self.noted(cell, f"t{i}")[:2])
+
+    def test_rate_fills_an_empty_cell_and_says_which_notes_it_made(self):
+        for i, cell in enumerate(("", " — ")):
+            with self.subTest(cell=cell):
+                after, files, change = self.noted(cell, f"t{i}")
+                self.assertEqual(("Notes/liskov.md", ["Notes/liskov.md"]), (after, files))
+                self.assertEqual([f"learning/t{i}/Notes/liskov.md"], change["notes"][:1])
+
 
 class ChatGptLog(Fixture):
     def test_state_without_a_log(self):
-        self.assertEqual({"since": None, "marks": {}}, ln.chatgpt_state(self.root))
+        self.assertEqual({"since": None, "projects_since": None, "marks": {}}, ln.chatgpt_state(self.root))
 
     def test_template_reads_as_empty(self):
         self.write("learning/_template/chatgpt-log.md", (REPO / "learning/_template/chatgpt-log.md").read_text(encoding="utf-8"))
         ln.chatgpt_mark(self.root, "6b15d2dd-1111", "One", "2027-01-05T10:00:00Z", "backend")
-        self.assertEqual({"since": None, "marks": {"6b15d2dd-1111": "2027-01-05T10:00:00Z"}}, ln.chatgpt_state(self.root))
+        self.assertEqual({"since": None, "projects_since": None, "marks": {"6b15d2dd-1111": "2027-01-05T10:00:00Z"}}, ln.chatgpt_state(self.root))
 
     def test_chat_title_with_a_pipe(self):
         ln.chatgpt_mark(self.root, "6b15d2dd-1111", "A | B\nC", "2027-01-05T10:00:00Z", "backend")
@@ -308,6 +358,25 @@ class ChatGptLog(Fixture):
         ln.chatgpt_mark(self.root, "6b15d2dd-1111", "One", "2027-01-05T10:00:00Z", "backend")
         ln.chatgpt_listed(self.root, "2027-01-04T10:00:00Z")
         self.assertEqual("2027-01-05T10:00:00Z", ln.chatgpt_state(self.root)["since"])
+
+    def test_projects_have_their_own_date(self):
+        ln.chatgpt_listed(self.root, "2027-01-05T10:00:00Z", "2026-11-01T00:00:00Z")       # projects could not be listed
+        state = ln.chatgpt_state(self.root)
+        self.assertEqual(("2027-01-05T10:00:00Z", "2026-11-01T00:00:00Z"), (state["since"], state["projects_since"]))
+        ln.chatgpt_listed(self.root, "2027-01-05T10:00:00Z", "2027-01-05T10:00:00Z")       # the first date stands still
+        self.assertEqual("2027-01-05T10:00:00Z", ln.chatgpt_state(self.root)["projects_since"])
+
+    def test_listed_repairs_a_hand_edited_date(self):
+        self.write("learning/chatgpt-log.md", f"# ChatGPT log\n\n**Last listed**:\n\n{ln.CHAT_HEADER}\n|---|---|---|---|\n| id1 | T | — | a |\n| id2 | T | 2027-01-05T10:00:00Z | a |\n")
+        self.assertEqual({"since": None, "projects_since": None, "marks": {"id2": "2027-01-05T10:00:00Z"}}, ln.chatgpt_state(self.root))
+        ln.chatgpt_listed(self.root, "2027-01-05T10:00:00Z", "2027-01-05T10:00:00Z")
+        text = self.read("learning/chatgpt-log.md")
+        self.assertIn("**Last listed**: 2027-01-05T10:00:00Z\n**Projects last listed**: 2027-01-05T10:00:00Z\n\n| Chat", text)
+
+    def test_comment_marks_in_titles_hide_nothing(self):
+        ln.chatgpt_mark(self.root, "id1", "What does <!-- do", "2027-01-05T10:00:00Z", "web")
+        ln.chatgpt_mark(self.root, "id2", "and --> then", "2027-01-06T10:00:00Z", "web")
+        self.assertEqual({"id1": "2027-01-05T10:00:00Z", "id2": "2027-01-06T10:00:00Z"}, ln.chatgpt_state(self.root)["marks"])
 
     def test_bad_time_is_refused(self):
         for bad in ("yesterday", "2027-01-05T10:00:00"):
@@ -340,7 +409,7 @@ class CommandLine(Fixture):
         self.assertEqual("[]\n", self.run_cli("rate", "--topic", "onboarding", "--apply")[1])
         self.assertEqual(0, self.run_cli("chatgpt", "mark", "--id", "6b15", "--title", "T", "--last", "2027-01-05T10:00:00Z", "--topic", "x")[0])
         self.assertEqual(0, self.run_cli("chatgpt", "listed", "--at", "2027-01-05T10:00:00Z")[0])
-        self.assertEqual({"since": "2027-01-05T10:00:00Z", "marks": {"6b15": "2027-01-05T10:00:00Z"}},
+        self.assertEqual({"since": "2027-01-05T10:00:00Z", "projects_since": None, "marks": {"6b15": "2027-01-05T10:00:00Z"}},
                          json.loads(self.run_cli("chatgpt", "state")[1]))
 
 

@@ -45,7 +45,7 @@ already loaded.
 
 - [ ] Read `style.md` in this skill's folder
 - [ ] List the concepts in scope and look them all up in one call, saving the output to the session's scratch folder:
-      `python3 mcp-spike/learning.py anchor get "{concept}" "{concept}" …`. Each line's `source` says what to do:
+      `python3 mcp-spike/learning.py anchor get '{concept}' '{concept}' …`. Each line's `source` says what to do:
 
 | `source` | What to do |
 |---|---|

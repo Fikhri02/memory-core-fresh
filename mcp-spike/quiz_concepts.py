@@ -202,6 +202,8 @@ def propose(root: Path) -> dict:
 def confirm(root: Path, skip=()) -> int:
     """Accept the proposals, except the concepts or question ids in skip."""
     stored = load_map(root)
+    if unknown := [s for s in skip if s not in stored["proposed"] and s not in stored["proposed"].values()]:
+        raise ValueError(f"nothing proposed is called {', '.join(unknown)}; nothing was confirmed")
     taken = {q: c for q, c in stored["proposed"].items() if q not in skip and c not in skip}
     if stored["proposed"]:
         _write_map(root, {"confirmed": {**taken, **stored["confirmed"]}, "proposed": {}})

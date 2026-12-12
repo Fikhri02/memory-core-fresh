@@ -1,6 +1,6 @@
 ---
 name: quiz
-description: "Use when user says 'quiz on [note or topic]', 'make a quiz', 'today's quiz', 'daily quiz', 'quiz my stories', 'how did I do', or 'quiz report'. Writes quiz/v1 files for the Quiz Player (quiz/topics/, quiz/daily/) from the knowledge notes, mixing the 12 question formats per question, builds daily sets that bring missed and confidently-wrong questions back, and reports results from quiz/results/. Never edits a used question and never writes results."
+description: "Use when user says 'quiz on [note or topic]', 'make a quiz', 'today's quiz', 'daily quiz', 'quiz my stories', 'how did I do', or 'quiz report'. Writes quiz/v1 files for the Quiz Player (quiz/topics/, quiz/daily/) from the knowledge notes, mixing the 11 question formats per question, builds daily sets that bring missed and confidently-wrong questions back, and reports results from quiz/results/. Never edits a used question and never writes results."
 ---
 
 # Quiz — Skill Plugin
@@ -62,7 +62,7 @@ first (the notes rule); generic only when none exists.
 
 **Concept ids**: a new question that tests a learning concept also carries `"concept": "{id}"`. That field is how
 an answer reaches the concept's rating in `learning/`. Get the id from
-`python3 mcp-spike/learning.py anchor get "{concept}"` when the match is `exact`, or from the Concept column of a
+`python3 mcp-spike/learning.py anchor get '{concept}'` when the match is `exact`, or from the Concept column of a
 `learning/*/Progress.md`. One question tests one concept; when none fits, leave the field out and never invent an id.
 
 ## Protocol

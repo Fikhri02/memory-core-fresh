@@ -29,7 +29,8 @@ already loaded.
 ### Step 1: Once per session
 
 - [ ] Find the topic: the one open this session, else the one whose `Progress.md` has the concept. If several fit,
-      use the one worked on most recently and say which. A term in no topic is fine: it's filed as off-plan at save
+      use the one worked on most recently and say which. A term in no topic is fine: it's filed as off-plan at save.
+      With no term and no topic open, use the most recently worked-on topic and say which
 - [ ] If this session hasn't shown the topic's brief yet, run these and show the brief. Name any rating that
       changed in one extra line:
 
@@ -44,7 +45,7 @@ already loaded.
 
 ### Step 2: Each term
 
-- [ ] Run `python3 mcp-spike/learning.py anchor get "{term}"`. Its `source` says what to do:
+- [ ] Run `python3 mcp-spike/learning.py anchor get '{term}'`. Its `source` says what to do:
 
 | `source` | What to do |
 |---|---|

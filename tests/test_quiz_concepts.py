@@ -217,6 +217,12 @@ class Map(Fixture):
         self.assertEqual(1, qn.confirm(self.root, skip=["strangler-fig"]))
         self.assertEqual({"confirmed": {"solid-lsp-01": "liskov"}, "proposed": {}}, self.stored())
 
+    def test_a_skip_that_matches_nothing_is_refused(self):
+        qn.propose(self.root)
+        with self.assertRaisesRegex(ValueError, "strangler figs"):
+            qn.confirm(self.root, skip=["strangler figs"])
+        self.assertEqual(2, len(self.stored()["proposed"]))
+
     def test_rerun_keeps_confirmed(self):
         qn.propose(self.root)
         qn.confirm(self.root)

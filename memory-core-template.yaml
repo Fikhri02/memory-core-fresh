@@ -1408,7 +1408,8 @@ skills:
       log chatgpt files what they learned in ChatGPT; save records the session. Not for 'revise
       this doc', 'revise the plan', 'revise my CV' or any request to edit something, and not for
       ordinary talk such as 'I want to learn why this fails' or 'what did we learn'. Bare 'save'
-      belongs to save-memory.
+      belongs to save-memory. After ordinary work in which Claude taught the user a concept, offer
+      once, in one line, to file it as off-plan in a topic.
     tier: on_demand
     level: 2
     triggers:
@@ -1471,7 +1472,7 @@ skills:
         protocol:
           - step: 1
             action: resolve
-            description: "Find the topic, show its brief if this session has not yet; no subject means the next objective"
+            description: "Only as a command that opens the message. Find the topic, show its brief if this session has not yet; no subject means the next objective"
           - step: 2
             action: read
             description: >
@@ -1491,7 +1492,7 @@ skills:
         protocol:
           - step: 1
             action: resolve
-            description: "Find the topic, show its brief if this session has not yet; no concept means the weak list as a menu"
+            description: "Only as a command; editing a thing is not revising. Find the topic, show its brief if this session has not yet; no concept means the weak list as a menu"
           - step: 2
             action: report
             description: >
@@ -1512,7 +1513,8 @@ skills:
             description: >
               In a new tab of the user's signed-in Chrome, run plugins/violet-skills/skills/learning/chatgpt/digest.js
               and list chats with new messages. GET requests to its allowlist only; the token stays in the page;
-              nothing is sent to ChatGPT. Say so when Project chats could not be listed. No browser tool: stop
+              nothing is sent to ChatGPT. learnChat.check() must say ok first. Say so when Project chats could not be listed.
+              No browser tool: stop
           - step: 3
             action: confirm
             description: "One table of every chat with its suggested topic, a new open topic, or not learning; one reply settles it"
@@ -1526,7 +1528,7 @@ skills:
           - step: 5
             action: write
             target: "learning/chatgpt-log.md"
-            description: "Move Last listed only when every listed chat is written or marked; rate each topic touched; close the tab"
+            description: "Move Last listed only when every listed chat is written or marked; Project chats keep their own date; rate each topic touched; close the tab"
       save:
         triggers: ["save learning", "add off-plan"]
         protocol:
@@ -1546,8 +1548,8 @@ skills:
             action: write
             target: "learning/anchors.md"
             description: >
-              learning.py anchor freeze, add, seen or alias per concept; the first anchor wins. After revision, dispatch
-              the learning-style agent once with Mode drift and show what it finds
+              After revising a concept that had an anchor, first dispatch the learning-style agent once with Mode drift
+              and show what it finds. Then learning.py anchor freeze, add, seen or alias per concept; the first anchor wins
           - step: 5
             action: write
             target: "learning/{slug}/Progress.md"
@@ -1561,21 +1563,21 @@ skills:
             action: report
             description: "Report objectives ticked, notes, off-plan concepts, anchors, and every file touched"
     rules:
+      - "learn, revise and quick-fire count only as commands that open the message; 'revise this doc' and 'I want to learn why this fails' are ordinary talk"
+      - "The first anchor wins: revision never uses a fresh example, and an anchor is replaced only on the user's word"
+      - "New concepts start at —; ratings come only from Quiz Player results through learning.py rate, never by hand"
       - "Nothing is written before the draft is confirmed"
       - "A course-sourced plan mirrors the material — never add modules or objectives it does not contain"
       - "A drafted plan cites every source with its URL and the date accessed"
       - "Projects are linked by name only; project-management/ is never written from here"
       - "The topic's brief is shown once per session, on the first learning action"
-      - "New concepts start at —; ratings come only from Quiz Player results through learning.py rate, never by hand"
       - "No session opens or closes with a quiz"
-      - "The first anchor wins: revision never uses a fresh example, and an anchor is replaced only on the user's word"
       - "The user's word on length beats the style guide"
       - "ChatGPT is only read, never written to, and never receives anything from memory beyond dates and chat ids"
       - "Objectives are ticked only on the user's confirmation"
       - "A Progress row is added only together with its note"
       - "Notes are additive; the log is append-only"
       - "Closing a module or finishing a topic is always asked"
-      - "learn, revise and quick-fire count only as commands; editing requests and ordinary talk stay out"
       - "Bare 'save' belongs to save-memory"
     level_history:
       1: "Merged on 2026-11-28 from start-learning, continue-learning, save-learning; protocols unchanged as modes"
