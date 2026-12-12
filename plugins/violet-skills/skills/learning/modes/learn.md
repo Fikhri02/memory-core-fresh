@@ -71,7 +71,7 @@ already loaded.
 
 - [ ] Write the lesson in the chat, in the Deep dive shape
 - [ ] Answer follow-up questions in the same style, straight away and without the agent
-- [ ] Add one line per concept taught to the session trace, a scratch file:
+- [ ] Add one line per concept taught to the session trace, `learning-trace.md` in the session's scratch folder:
       `learn · {concept} · {anchor used, or none} · {example used}`
 - [ ] When the user seems done, offer `save learning` in one line, once
 

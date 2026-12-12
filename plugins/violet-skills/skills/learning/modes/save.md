@@ -31,7 +31,7 @@ already loaded.
 ### Step 1: Gather the Session
 
 - [ ] List every topic worked on this session; there may be more than one. Ask only when it isn't clear
-- [ ] Take the concepts from the session trace (the scratch file the learn and revise modes wrote), or from the
+- [ ] Take the concepts from the session trace (`learning-trace.md` in the session's scratch folder, written by the learn and revise modes), or from the
       conversation when there is none
 - [ ] Give each concept one id. Run `learning.py anchor get "{concept}" …` and reuse the id it returns for an
       `exact` match, or an existing `Progress.md` row for the same thing, before making a new kebab-case id
@@ -57,15 +57,23 @@ For each topic:
 
   Leave out the parts that are empty. A session with both kinds gets one bullet for each
 - [ ] **Ticks** — in `Study-Plan.md`, objectives and `J` items alike
-- [ ] **Notes** — for each concept **learned** (not those only revised), write or update `Notes/{concept}.md` from
+- [ ] **Notes** — for each concept **learned**, and for one only revised that has no note yet (keep that one short),
+      write or update `Notes/{concept}.md` from
       `learning/_template/note.md`. Additive: never delete what a note already says. The `## Anchor` section
       links to the entry and never copies it
 - [ ] **Rows** — a concept with no `Progress.md` row gets `| {concept} | {M{n} or off-plan} | — | — | Notes/{concept}.md |`
 - [ ] **Off-plan** — a concept that isn't in the plan gets a line under `## Off-plan` (`## Covered` in an open topic),
       once per concept: `- {YYYY-MM-DD} · here · {concept} — {where it came up}`. Its row's Module is `off-plan`. It
-      moves into a module only when the user says so
+      moves into a module only when the user says so. In an open topic nothing is off a plan, so say "covered" to the
+      user there, never "off-plan"
 
 ### Step 4: Anchors
+
+- [ ] **First**, if the session revised a concept that already had an anchor, dispatch the `learning-style` agent once with `Mode: drift`, `Draft` (the
+      trace), `Style` (`style.md` in this skill's folder), `Anchors` (a scratch file with those concepts'
+      `anchor get` lines, taken before the steps below change anything) and
+      `Topic` (the topic's folder), as absolute paths. Without the agent, read
+      `plugins/violet-skills/agents/learning-style.md` and make its checks yourself. Show any drift. Rewrite nothing
 
 For each concept in the trace:
 
@@ -81,10 +89,6 @@ For each concept in the trace:
       nothing and add nothing
 - [ ] `anchor add` refuses when the concept already has an anchor. Read the message: if it really is the same concept, use
       `seen`. If its name only looks alike, repeat with `--distinct`
-- [ ] If the session included **revision**, dispatch the `learning-style` agent once with `Mode: drift`, `Draft` (the
-      trace), `Style` (`style.md` in this skill's folder), `Anchors` (a scratch file with the `anchor get` lines) and
-      `Topic` (the topic's folder), as absolute paths. Without the agent, read
-      `plugins/violet-skills/agents/learning-style.md` and make its checks yourself. Show any drift. Rewrite nothing
 
 ### Step 5: Ratings and Quiz
 
@@ -98,6 +102,8 @@ For each concept in the trace:
 
 ### Step 6: Closing Modules and the Topic
 
+_An open topic has no modules: go straight to the sync upload._
+
 - [ ] If every objective of the current module is ticked, ask: "Close M{n}?" On a yes, add ` ✓`
       to its heading
 - [ ] If every module is closed, ask: "Mark {topic} done?" On a yes, set `**Status**: done` in
@@ -106,7 +112,7 @@ For each concept in the trace:
 
 ### Step 7: Report
 
-- [ ] "Saved **{topic}** — {o} objective(s) ticked, {c} concept note(s), {f} off-plan, {a} anchor(s)."
+- [ ] "Saved **{topic}** — {o} objective(s) ticked, {c} concept note(s), {f} off-plan ("covered" in an open topic), {a} anchor(s)."
       Then list every file touched and what went into each
 
 ## Small Path: "add off-plan {concept} to {topic}"

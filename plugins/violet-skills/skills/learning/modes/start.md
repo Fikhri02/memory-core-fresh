@@ -34,7 +34,8 @@ already loaded.
 
 ### Step 2: Goal and Level
 
-Ask one question per message. For an open topic (Step 3), ask only the first two:
+Ask one question per message. When the subject sounds like a long-running area (".NET and backend", "system
+design"), ask Step 3's question first: that's usually an open topic, and an open topic needs only the first two:
 
 - [ ] "What do you want to be able to do when you're done?" → **Goal**
 - [ ] "Why now?" → **Why** (one line)
@@ -44,8 +45,7 @@ Ask one question per message. For an open topic (Step 3), ask only the first two
 ### Step 3: Choose the Source
 
 - [ ] Ask: "Should I draft a study plan, are you following a course, book or docs, or is this an open topic
-      with no plan?" Ask this first when the subject sounds like a long-running area (".NET and backend",
-      "system design"): that's usually an open topic
+      with no plan?"
 - [ ] **Open** → no modules and no research. The topic collects what's learned over time, under `## Covered`.
       Skip to Step 4
 - [ ] **Drafted** → research the topic with web search, and the `deep-research` skill when it is
@@ -68,13 +68,13 @@ Ask one question per message. For an open topic (Step 3), ask only the first two
   ```
   Topic:     {Topic} ({slug})
   Goal:      {goal}
-  Level:     {current} → {target}
+  Level:     {current} → {target}                  (left out for an open topic)
   Source:    drafted | course — {name} | open
   Pace:      {n} weeks from {date}, {h} h/week      (left out when there is none)
   Modules:                                          (left out for an open topic)
     M1 — {name}: {n} objectives · concepts: {a}, {b}
     M2 — …
-  Resources: {n} cited
+  Resources: {n} cited                              (left out for an open topic)
 
   Confirm, or tell me what to change.
   ```
@@ -87,11 +87,13 @@ Ask one question per message. For an open topic (Step 3), ask only the first two
 - [ ] Create every folder under `folders:` and every file under `files:` from its template
 - [ ] Fill `General.md`: Status `active`, Source, Started (today), Goal, Why, Level, and the Resources table.
       Add `**Pace**: {n} weeks from {YYYY-MM-DD}, {h} h/week` and `**On the job from**: {YYYY-MM-DD}` under
-      Started when they were given, exactly in that form: the brief reads them
+      Started when they were given, exactly in that form: the brief reads them. For an open topic, delete the Level section and leave the Resources
+      table empty
 - [ ] Fill `Study-Plan.md`: one `## M{n} — {name}` heading per module, objectives as `- [ ] M{n}.{k} {objective}`,
       then `Concepts: a, b`. After the modules: `## On the job` if there is one, then an empty `## Off-plan`. An
       open topic has only an empty `## Covered`
-- [ ] Fill `Progress.md`: one row per concept, `| {concept} | M{n} | — | — | Notes/{concept}.md |`. Leave the Log empty
+- [ ] Fill `Progress.md`: one row per concept, `| {concept} | M{n} | — | — | Notes/{concept}.md |`. Leave the Log empty.
+      The examples in HTML comments stay where they are; nothing reads them
 
 ### Step 5a: Anchors for the Planned Concepts
 

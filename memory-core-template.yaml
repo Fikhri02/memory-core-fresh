@@ -1590,7 +1590,7 @@ skills:
       question, builds daily sets that bring missed and confidently-wrong questions back, and
       reports results from quiz/results/. Never edits a used question and never writes results.
     tier: on_demand
-    level: 2
+    level: 3
     triggers:
       explicit: ["quiz on", "make a quiz", "today's quiz", "daily quiz", "quiz my stories", "how did I do", "quiz report"]
       passive: null
@@ -1603,7 +1603,8 @@ skills:
           Topic quiz: 8–15 questions from the note(s), the format chosen per question (recognise,
           recall, apply, one scenario), global ids never reused, a teaching 'why' and the source note
           on every question, wrong options the same length as the right one, examples from the user's
-          own projects first
+          own projects first. A question that tests a learning concept carries its id in concept. From a
+          learning save: 3 to 5 questions on that day's concepts
         condition: if_topic
       - step: 2
         action: write
@@ -1612,8 +1613,9 @@ skills:
           Daily quiz: about 60 questions, three quarters auto-checked. Reviews from quiz/results/**
           first, copied word for word with their ids (wrong, again or hard, scenario under 70% → next
           day; good 3 days; easy 7; right twice 14), then new questions for the day's topics: the
-          dated reading list in context/40-personal.md while it runs, else what the user names or the
-          notes they read most recently
+          dated reading list in context/40-personal.md while it runs, else what the user names, then the
+          shaky concepts of active learning topics, then the notes they read most recently. New
+          questions carry concept; a review never gains it
         condition: if_daily
       - step: 3
         action: write
@@ -1623,7 +1625,7 @@ skills:
       - step: 4
         action: validate
         description: >
-          python3 mcp-spike/quiz_check.py validate {relpath} until ok, then report
+          python3 mcp-spike/quiz_check.py validate {relpath} until ok and without warnings, then report
           {quiz-url}/play/{relpath}. quiz-url comes from context/40-personal.md; ask for it once and
           record it there when it is missing
       - step: 5
@@ -1637,6 +1639,7 @@ skills:
     level_history:
       1: "Base: topic, daily (spaced reviews from results), story and report modes for the Quiz Player; per-question format choice; global stable question ids; checker before every report"
       2: "Daily sets of about 60, three quarters auto-checked; an auto attempt never counts left-out self-graded questions as misses"
+      3: "New questions carry the learning concept they test; the daily set puts weak concepts of active topics before recent notes; a learning save can ask for 3 to 5 questions"
 
   # ---------------------------------------------------------------------------
   practice:
@@ -1648,7 +1651,7 @@ skills:
       hidden reference answer and a model-answer note in knowledge/practice/; adds a rubric question
       per exercise to the daily quiz; reports progress from practice/log/ and quiz/results/.
     tier: on_demand
-    level: 1
+    level: 2
     triggers:
       explicit: ["today's practice", "daily practice", "practice exercises", "new practice project", "next practice project", "practice report", "how is my practice going"]
       passive: null
@@ -1675,7 +1678,7 @@ skills:
       - step: 4
         action: write
         target: quiz/daily/{date}.json
-        description: "One rubric scenario per exercise (id practice-<id>-01), only into an unplayed quiz; validated with quiz_check"
+        description: "One rubric scenario per exercise (id practice-<id>-01), only into an unplayed quiz, with concept when an active learning topic has a matching one; validated with quiz_check"
       - step: 5
         action: report
         description: "Practice report from practice/log/ and quiz/results/: time vs box, reveals, misses → variants in 2–3 days"
@@ -1686,6 +1689,7 @@ skills:
       - verify_before_reporting: true
     level_history:
       1: "Base: daily interview exercises and weekly 5-step projects in the practice repo, model answers as notes, rubric questions in the daily quiz, misses bring variants back"
+      2: "A rubric question names the learning concept it practises, so its answer counts toward that concept's rating"
 
 
 

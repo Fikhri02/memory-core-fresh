@@ -108,5 +108,43 @@ class Wiring(unittest.TestCase):
                 self.assertNotIn(gone, text, name)
 
 
+class QuestionsCarryConcepts(unittest.TestCase):
+    SKILLS = ROOT / "plugins/violet-skills/skills"
+
+    def mode(self, skill: str, name: str) -> str:
+        text = read(self.SKILLS / skill / "SKILL.md")
+        return re.search(rf"(?ms)^### {name}\n.*?(?=^##)", text)[0]
+
+    def test_quiz_stamps_new_questions_only(self):
+        text = read(self.SKILLS / "quiz/SKILL.md")
+        self.assertIn('`"concept": "{id}"`', text)
+        self.assertIn("A review never gains", self.mode("quiz", "daily"))
+        for name in ("topic", "daily"):
+            self.assertIn("**Concept ids**", self.mode("quiz", name), name)
+            self.assertIn("warning", self.mode("quiz", name), name)
+
+    def test_daily_order_is_named_then_weak_then_recent(self):
+        step = self.mode("quiz", "daily").split("**Step 2**")[0]
+        places = [step.index(part) for part in ("what the user names", "weak concepts", "recently")]
+        self.assertEqual(sorted(places), places)
+
+    def test_save_hand_off_is_a_short_quiz(self):
+        self.assertIn("3 to 5", self.mode("quiz", "topic"))
+        self.assertIn("3 to 5", read(SKILL / "modes/save.md"))
+
+    def test_practice_rubric_carries_the_concept(self):
+        self.assertIn("`concept`", self.mode("practice", "today"))
+
+    def test_levels(self):
+        for name, level in (("quiz", 3), ("practice", 2)):
+            text = read(self.SKILLS / name / "SKILL.md")
+            self.assertEqual(level, max(int(n) for n in re.findall(r"(?m)^- \*\*Lv\.(\d)\*\*", text)), name)
+            if spec_loader:
+                entry = spec_entry(name)
+                self.assertEqual(level, entry["level"], name)
+                self.assertIn(level, entry["level_history"], name)
+                self.assertIn("concept", str(entry["protocol"]), name)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -39,7 +39,8 @@ already loaded.
   ```
 
 - [ ] Read the Quick-fire and Always parts of `style.md` in this skill's folder
-- [ ] No term given → list the brief's weak concepts, then the ones not tested yet, as a short menu, and wait
+- [ ] No term given → list the brief's weak concepts, then the ones not tested yet, as a short menu, and wait. End the menu with "or name any
+      other". "You pick" means the brief's weakest, else the one reviewed longest ago
 
 ### Step 2: Each term
 
@@ -56,7 +57,7 @@ already loaded.
 - [ ] If the Example points to a note section, read that section for the code. If the anchor has no code, write
       minimal code that stays inside the hook's picture
 - [ ] Answer in the Quick-fire shape, straight away
-- [ ] Add one line to the session trace, a scratch file:
+- [ ] Add one line to the session trace, `learning-trace.md` in the session's scratch folder (never the memory root):
       `revise · {concept} · {anchor used, or none} · {example used}`
 
 ### Step 3: When the user is done

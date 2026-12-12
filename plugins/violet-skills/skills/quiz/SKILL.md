@@ -36,7 +36,8 @@ The file format is `quiz/v1` (folder rules: `quiz/README.md`; `mcp-spike/quiz_ch
 definition). The Quiz Player is a separate local app. Its address is `{quiz-url}` in the user's
 `context/40-personal.md`. If the file is missing, create it from `_templates/context/40-personal.md`. If
 `quiz-url` is missing from it, ask for the address and record it there as a `- quiz-url: <address>` line
-under `## Devices and paths` before you report a link. Without a player, report the file's path instead.
+under `## Devices and paths` before you report a link. If they have no player, record `- quiz-url: none` and, from then on, report the
+file's path wherever a step below says to report a link.
 
 ## Choosing a format per question
 
@@ -59,25 +60,35 @@ Every question: a global id `<note-slug>-<topic>-NN` never used before (check `q
 options are plausible and **the same length as the right one**. Examples come from their own projects
 first (the notes rule); generic only when none exists.
 
+**Concept ids**: a new question that tests a learning concept also carries `"concept": "{id}"`. That field is how
+an answer reaches the concept's rating in `learning/`. Get the id from
+`python3 mcp-spike/learning.py anchor get "{concept}"` when the match is `exact`, or from the Concept column of a
+`learning/*/Progress.md`. One question tests one concept; when none fits, leave the field out and never invent an id.
+
 ## Protocol
 
 ### topic
 
 - [ ] **Step 1**: Read the note(s). 8–15 questions covering its main ideas, a mix of recognise
       (mcq, multi, pairs), recall (cloze, wordbank, recall), apply (parsons, categorise, predict, bug)
-      and one `scenario`
-- [ ] **Step 2**: Write `quiz/topics/<slug>.json` (`id` = `<slug>`, `title`, `description`,
+      and one `scenario`. From the learning skill's save ("questions on today's concepts"): 3 to 5 questions
+      on those concepts only, from their `learning/{topic}/Notes/`, with the examples in
+      `learning/anchors.md`, and no scenario needed. Each question's `source`, and the start of its id, is the concept's note slug
+- [ ] **Step 1b**: Stamp every question that tests a learning concept (**Concept ids** above)
+- [ ] **Step 2**: Write `quiz/topics/<slug>.json` (the note's slug, or `learning-<topic>` from a learning save; `id` = `<slug>`, `title`, `description`,
       `created`, `tags`). If the file exists, add a new file `<slug>-2.json` with `id` = `<slug>-2` and
       new question ids instead of editing used questions (quiz ids are unique: results are filed by them)
 - [ ] **Step 3**: Run `python3 mcp-spike/quiz_check.py validate quiz/topics/<slug>.json`; fix every
-      error; repeat until ok
+      error, and every warning too: an unknown concept never reaches a rating, so correct the id or drop the
+      field; repeat until clean
 - [ ] **Step 4**: Report the link `{quiz-url}/play/quiz/topics/<slug>.json`
 
 ### daily
 
 - [ ] **Step 1**: Today's topics: the dated reading list in the user's `context/40-personal.md` while it runs (its schedule and
-      note path are given there); afterwards
-      what the user names, else the notes they read or edited most recently
+      note path are given there); afterwards, in this order: what the user names; the weak concepts of the
+      `active` learning topics, which are the `shaky` ones in `python3 mcp-spike/quiz_check.py concepts`;
+      the notes they read or edited most recently
 - [ ] **Step 2**: Reviews from `quiz/results/**` (finished and unfinished attempts). Skip question ids
       starting `practice-`: the `practice` skill handles those (a miss brings back a new exercise, not the
       same rubric). A question is due:
@@ -89,13 +100,15 @@ first (the notes rule); generic only when none exists.
     self-graded question it left out is **not** a miss; it stays due on its existing schedule
 - [ ] **Step 3**: About **60 questions** (~70 minutes; fewer when the user asks):
       reviews first (keep their **original ids and text**, copied unchanged), then new questions for
-      today's topics. About three quarters **auto-checked** (mcq, multi, pairs, cloze, wordbank,
+      today's topics, stamped as in **Concept ids** above. A review never gains, loses or changes a `concept`:
+      the checker refuses an id reused with any change. About three quarters **auto-checked** (mcq, multi, pairs, cloze, wordbank,
       parsons, categorise, predict, bug) and a quarter self-graded (recall, scenario), so the player's
       "Auto-checked only" choice still leaves a full set. For a batch this size, write it in parallel
       parts (one agent per group of notes, each to `quiz/_drafts/<part>.json`, disjoint id ranges),
       then merge into the daily file, validate it, and delete the drafts
 - [ ] **Step 4**: Write `quiz/daily/<YYYY-MM-DD>.json` (`id` = `daily-<date>`, title naming the day and
-      topics); validate with the checker until ok. A review copied word for word passes; an id reused
+      topics); validate with the checker until ok, acting on each warning as in topic Step 3 (on a
+      review, add the old id with `learning.py anchor alias` instead; its text never changes). A review copied word for word passes; an id reused
       with any change is an error (make a new question instead)
 - [ ] **Step 5**: Report the link `{quiz-url}/play/quiz/daily/<date>.json` and what is in it
       (new topics, how many reviews and why)
@@ -127,6 +140,8 @@ first (the notes rule); generic only when none exists.
 
 ## Level History
 
+- **Lv.3** — New questions carry the learning concept they test, so answers move its rating; the daily set
+  puts weak concepts from active topics ahead of recent notes; a learning save can ask for 3 to 5 questions
 - **Lv.2** — Daily sets of about 60, three quarters auto-checked; `auto` attempts (the player's
   "Auto-checked only" start choice) never count left-out self-graded questions as misses
 - **Lv.1** — Base: topic, daily (with spaced reviews from results), story and report modes for the

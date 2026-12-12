@@ -83,7 +83,8 @@ so and stop. Bash PATH may need `/opt/homebrew/bin:/usr/local/bin:/usr/local/sha
       next day's: id `practice-<exercise id>-01` (project: `practice-<id>-step-<n>-01`), prompt
       "Practice: <title> — after `./practice check`, tick what you did", rubric 4–6 points always
       including "All tests pass" and "Finished inside the time box", `source` = the note slug,
-      `why` pointing at the note. Validate with `python3 mcp-spike/quiz_check.py validate <file>`
+      `why` pointing at the note. When an `active` learning topic has a concept the exercise practises, add
+      `concept` with its id (the Concept column of `learning/*/Progress.md`); otherwise leave it out. Validate with `python3 mcp-spike/quiz_check.py validate <file>` and fix the id on any concept warning
 - [ ] **Step 6**: Report `./practice today --date <date>` output and the quiz link
 
 ### project
@@ -119,5 +120,7 @@ so and stop. Bash PATH may need `/opt/homebrew/bin:/usr/local/bin:/usr/local/sha
 
 ## Level History
 
+- **Lv.2** — A rubric question names the learning concept it practises, so its answer counts toward that
+  concept's rating
 - **Lv.1** — Base: daily interview exercises and weekly 5-step projects in the practice repo, model
   answers as journal notes, rubric questions in the daily quiz, misses bring variants back
