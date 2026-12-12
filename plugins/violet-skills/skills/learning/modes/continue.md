@@ -2,7 +2,7 @@
 
 _Mode `continue` of the `learning` skill (formerly the `continue-learning` skill). Paths are relative to the memory root._
 
-_Picks a topic up where you left it: shaky concepts first, then the next thing to learn._
+_Picks a topic up where you left it, in six lines, then asks what you want to do._
 
 ## Context Guard
 
@@ -32,72 +32,43 @@ already loaded.
 - [ ] Otherwise, list every folder in `learning/` (skip names starting with `_`), one line each:
 
   ```
-  {topic}    {status}    M{n} — {current module}    {k} shaky
+  {topic}    {status}    M{n} — {current module, or "open"}    {k} weak
   ```
 
   Mark `paused` and `done` topics as such. Ask which to open, or offer `start learning {topic}`
   if the one named does not exist
 
-### Step 2: Brief (≤ 8 lines)
+### Step 2: Brief
 
-- [ ] Read `General.md`, `Study-Plan.md`, `Progress.md` and `Exercises/Active/`
-- [ ] Present:
-  - the current module (the first heading without ` ✓`) and its unticked objectives
-  - the number of `shaky` concepts
-  - active exercises, by title
-  - the last line of the `Progress.md` Log
-- [ ] If the topic's Status is `paused` or `done`, say so and ask whether to continue anyway
+- [ ] Refresh the ratings: `python3 mcp-spike/learning.py rate --topic {topic} --apply`. If it returns changes, name
+      them in one line above the brief: "Ratings moved: outbox-pattern — → shaky (1 of 4)"
+- [ ] Show the output of `python3 mcp-spike/learning.py brief {topic}` as it is, in a code block. Add nothing to it
+- [ ] If the topic's Status is `paused` or `done`, ask whether to continue anyway
 
-### Step 3: Shaky Concepts First
+### Step 3: What Next
 
-_Skipped if the user says "skip review", or if there are no shaky concepts._
-
-For each `shaky` concept, oldest `Last reviewed` first, at most 3 per session:
-
-- [ ] Read `Notes/{concept}.md`. If it is missing, say so and skip that concept: a concept
-      without a note can't be quizzed (`health_check` reports it as `learning_note_missing`)
-- [ ] Ask 2–3 questions drawn from the note, one per message. Prefer its **Check yourself** items
-- [ ] After the answers, say what was right and what was missed, pointing at the note
-- [ ] Propose a rating — `shaky`, `okay` or `solid` — and ask: "Set {concept} to {rating}?"
-- [ ] **Only on a yes**, update that row: Confidence, and Last reviewed to today. On a no, leave
-      the row unchanged — confidence comes from the quiz, never from a self-rating
-
-### Step 4: Next Step
-
-- [ ] Ask: "Study the next objective, or take an exercise?"
-- [ ] **Study** → explain the next unticked objective of the current module. Draft a note for each
-      concept it introduces, from `learning/_template/note.md`, and hold it for `save learning`.
-      Do not write it now
-- [ ] **Exercise** → for a `drafted` topic, generate one from the current objective; for a
-      `course` topic, use the material's own exercise when there is one, otherwise generate one.
-      Write it now to `Exercises/Active/{nn}-{slug}.md` from `learning/_template/exercise.md`,
-      where `nn` is the next two-digit number across Active/ and Done/. Exercises are the work
-      queue, so they are written immediately
-
-### Step 5: Finishing an Exercise
-
-- [ ] When the user says an exercise's self-check passes, ask: "Move {exercise} to Done?"
-- [ ] **Only on a yes**, move it to `Exercises/Done/`
+- [ ] Ask: "Learn, revise or practice?" and stop there
+- [ ] **Learn** → read `modes/learn.md`; with no subject it takes the brief's "Next up"
+- [ ] **Revise** → read `modes/revise.md`; with no concept it lists the weak ones
+- [ ] **Practice** → hand off to the `practice` skill ("today's practice")
 
 ## Rules
 
-1. A confidence rating changes only after the user confirms the quiz result
-2. Never quiz a concept without a note — say it is missing instead
-3. Shaky concepts come before new material unless the user says "skip review"
-4. At most 3 concepts are quizzed per session, so review doesn't crowd out learning
-5. Concept notes are written by the `save` mode, never here. Exercises are written here
-6. Never tick an objective here — that is the `save` mode's job, on the user's confirmation
-7. Paths are relative to the memory root
+1. Never open with a quiz, and never rate a concept from a conversation. The Quiz Player is the test
+2. Never tick an objective here — that is the `save` mode's job, on the user's confirmation
+3. Only `rate --apply` writes here; everything else waits for "save learning"
+4. Paths are relative to the memory root
 
 ## Edge Cases
 
 | Situation | Behavior |
 |-----------|----------|
 | `learning/` does not exist | Say there are no topics yet; offer `start learning {topic}` |
-| Every module is closed | Say the plan is complete; offer review-only sessions or marking the topic done via `save learning` |
-| The user answers a quiz question with "don't know" | Count it as missed and show the note's answer |
-| More than 3 shaky concepts | Quiz the 3 oldest; say how many remain |
+| Every module is closed | Say the plan is complete; offer revision, or marking the topic done via `save learning` |
+| `concept-map.json is unreadable` | Show the message, show the brief once the file is fixed, and never rewrite the map yourself |
+| The brief says ChatGPT was last logged a week or more ago | Offer `log chatgpt` in the same line as the question |
 
 ## Level History
 
-- **Lv.1** — Base: topic list, ≤ 8-line brief, quizzes on up to 3 shaky concepts with confirmed ratings, study or exercise next, exercises moved to Done on a yes
+- **Lv.2** — A tested six-line brief with ratings from the Quiz Player; learn, revise or practice next. Quizzes and exercises left this mode
+- **Lv.1** — Base: topic list, ≤ 8-line brief, quizzes on up to 3 shaky concepts, study or exercise next

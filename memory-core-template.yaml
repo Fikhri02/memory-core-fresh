@@ -925,9 +925,9 @@ skills:
             target: "learning/{topic}/Notes/{concept}.md"
             description: >
               If a learning/*/Projects.md links this project, ask once whether any durable bullets
-              should become topic notes; write only the picked ones (additive). A planned concept
-              at — moves to shaky with today's date; a new concept gets a row at shaky. Rated rows
-              are never changed. Never copy automatically
+              should become topic notes; write only the picked ones (additive). A new concept gets a row
+              at — with Module off-plan and its Off-plan line. Ratings are never changed here: they come
+              from quiz results. Never copy automatically
           - step: 6
             action: write
             target: "project-management/{name}/Timeline.md"
@@ -1399,17 +1399,20 @@ skills:
   learning:
     description: >
       Use when user says 'start learning [topic]', 'new learning topic [topic]', 'continue
-      learning [topic]', 'study topic [topic]', 'list learning topics', 'continue learning'
-      with no topic, or 'save learning'. Learning topics under learning/: start creates a topic
-      (goal, level, a study plan drafted from research or mirrored from a named course, a
-      concept table, project links); continue briefs where you are, quizzes shaky concepts
-      first and picks the next objective or exercise; save records the session (ticks the
-      objectives you confirm, writes concept notes, appends the log). Bare 'save' belongs to
-      save-memory.
+      learning [topic]', 'study topic [topic]', 'list learning topics', 'learn [subject]' or
+      'learn' as a command, 'revise [concept]', 'quick-fire [concept]' or 'revise' alone, 'log
+      chatgpt', 'save learning', or 'add off-plan [concept] to [topic]'. One topic carried over
+      many sessions under learning/: start creates it (a drafted plan, a mirrored course, or an
+      open topic with no plan); continue gives a six-line brief; learn teaches one subject in
+      depth in the user's style; revise brings a concept back with the example they first learned;
+      log chatgpt files what they learned in ChatGPT; save records the session. Not for 'revise
+      this doc', 'revise the plan', 'revise my CV' or any request to edit something, and not for
+      ordinary talk such as 'I want to learn why this fails' or 'what did we learn'. Bare 'save'
+      belongs to save-memory.
     tier: on_demand
-    level: 1
+    level: 2
     triggers:
-      explicit: ["start learning", "new learning topic", "continue learning", "study topic", "list learning topics", "save learning"]
+      explicit: ["start learning", "new learning topic", "continue learning", "study topic", "list learning topics", "learn", "revise", "quick-fire", "log chatgpt", "save learning", "add off-plan"]
       passive: null
     activation_message: "_(learning activates)_"
     commands:
@@ -1422,104 +1425,161 @@ skills:
             description: "Slugify the topic; if it exists, offer continue learning — never overwrite"
           - step: 2
             action: ask
-            description: "Goal, why, current level and target level — one question per message"
+            description: "Goal, why, current level and target level — one question per message; an open topic asks only goal and why"
           - step: 3
             action: ask
             description: >
               Source: drafted (research, 4–8 modules with ability-phrased objectives and concepts,
-              every source cited with URL and date) or course (modules mirror the named material;
-              invent nothing beyond it)
+              every source cited with URL and date), course (modules mirror the named material;
+              invent nothing beyond it) or open (no modules; collects what is learned over time).
+              For a planned topic ask the pace, and when the job starts if it has an On the job list
           - step: 4
             action: confirm
             description: "Present the full draft and wait — nothing is written before the yes"
           - step: 5
             action: write
             target: "learning/_template/structure.yaml"
-            description: "Scaffold every folder and file the template lists; every concept starts at — in Progress.md"
+            description: >
+              Scaffold every folder and file the template lists; objectives get ids M{n}.{k}, On the
+              job items J{n}; every concept starts at — in Progress.md. Then look the planned concepts
+              up with learning.py anchor get and offer to freeze near matches
           - step: 6
             action: write
             target: "learning/{slug}/Projects.md"
             description: "Offer existing project-management/ folders; link picks by name only"
           - step: 7
             action: report
-            description: "Report modules, concepts and linked projects; suggest continue learning"
+            description: "Report modules, concepts and linked projects; suggest learn"
       continue:
         triggers: ["continue learning", "study topic", "list learning topics"]
         protocol:
           - step: 1
             action: resolve
             target: "learning/"
-            description: "Open the named topic, or list topics with status, current module and shaky count"
+            description: "Open the named topic, or list topics with status, current module and weak count"
           - step: 2
-            action: read
+            action: report
             target: "learning/{slug}/"
-            description: "Brief in at most 8 lines: current module and its unticked objectives, shaky count, active exercises, last log line"
+            description: >
+              python3 mcp-spike/learning.py rate --topic {slug} --apply, naming any rating that changed,
+              then show python3 mcp-spike/learning.py brief {slug} as it is
           - step: 3
-            action: quiz
-            target: "learning/{slug}/Notes/"
-            description: >
-              Shaky concepts first, oldest last-reviewed first, at most 3 per session: 2–3 questions
-              from the note, say what was right and missed, propose a rating, update Confidence and
-              Last reviewed only on a yes. Skipped on 'skip review'
-          - step: 4
-            action: choose
-            description: >
-              Study the next objective (explain it; draft notes held for save learning) or take an
-              exercise (generated, or the course's own; written now to Exercises/Active/{nn}-{slug}.md)
-          - step: 5
-            action: move
-            target: "learning/{slug}/Exercises/Done/"
-            description: "When a self-check passes, move the exercise to Done only on a yes"
-      save:
-        triggers: ["save learning"]
+            action: ask
+            description: "Learn, revise or practice? Practice hands off to the practice skill"
+      learn:
+        triggers: ["learn"]
         protocol:
           - step: 1
             action: resolve
-            description: "The topic worked on this session; ask if several or none"
+            description: "Find the topic, show its brief if this session has not yet; no subject means the next objective"
           - step: 2
-            action: write
-            target: "learning/{slug}/Study-Plan.md"
-            description: "List objectives that look met, with evidence; tick only the ones the user confirms"
-          - step: 3
-            action: write
-            target: "learning/{slug}/Notes/{concept}.md"
+            action: read
             description: >
-              Write or update a note per concept studied (additive; 2–3 Check yourself questions).
-              A first-time concept gets its Progress row at shaky with today's date; existing ratings
-              never change here
+              The style guide (plugins/violet-skills/skills/learning/style.md), the concepts' anchors
+              (python3 mcp-spike/learning.py anchor get), Projects.md, Notes/ and the matching knowledge note
+          - step: 3
+            action: invoke
+            description: >
+              Write a lesson plan to a scratch file and dispatch the learning-style agent with Mode plan,
+              Draft, Style, Anchors, Topic; apply its fixes, one round only. Without the agent, make the
+              checks in plugins/violet-skills/agents/learning-style.md inline
+          - step: 4
+            action: report
+            description: "Teach in the chat in the Deep dive shape, anchors word for word; trace each concept; offer save learning once"
+      revise:
+        triggers: ["revise", "quick-fire"]
+        protocol:
+          - step: 1
+            action: resolve
+            description: "Find the topic, show its brief if this session has not yet; no concept means the weak list as a menu"
+          - step: 2
+            action: report
+            description: >
+              Per term: python3 mcp-spike/learning.py anchor get, then answer in the Quick-fire shape using only
+              the anchor's hook, wording and example. No anchor: answer normally, marked (no anchor yet). No agent
+          - step: 3
+            action: confirm
+            description: "Offer save learning once when the user is done"
+      log-chatgpt:
+        triggers: ["log chatgpt"]
+        protocol:
+          - step: 1
+            action: read
+            target: "learning/chatgpt-log.md"
+            description: "python3 mcp-spike/learning.py chatgpt state; on the first run ask how far back to go"
+          - step: 2
+            action: read
+            description: >
+              In a new tab of the user's signed-in Chrome, run plugins/violet-skills/skills/learning/chatgpt/digest.js
+              and list chats with new messages. GET requests to its allowlist only; the token stays in the page;
+              nothing is sent to ChatGPT. Say so when Project chats could not be listed. No browser tool: stop
+          - step: 3
+            action: confirm
+            description: "One table of every chat with its suggested topic, a new open topic, or not learning; one reply settles it"
           - step: 4
             action: write
-            target: "learning/{slug}/Progress.md"
-            description: "Append today's Log entry: studied, reviewed (with rating changes), exercised"
+            target: "learning/{slug}/"
+            description: >
+              Batches of up to 5 chats, one yes each: log bullet dated by the chat, ticks with evidence, off-plan
+              lines, rows at — with short notes, anchors only where there was none, clashes under Seen elsewhere,
+              then the chat's mark. Each batch is written before the next is digested
           - step: 5
+            action: write
+            target: "learning/chatgpt-log.md"
+            description: "Move Last listed only when every listed chat is written or marked; rate each topic touched; close the tab"
+      save:
+        triggers: ["save learning", "add off-plan"]
+        protocol:
+          - step: 1
+            action: resolve
+            description: "Every topic worked on this session; one id per concept, existing ids and aliases first"
+          - step: 2
+            action: confirm
+            description: "Show what will be written, with evidence for each objective; tick only the ones the user confirms"
+          - step: 3
+            action: write
+            target: "learning/{slug}/Progress.md"
+            description: >
+              One [here] log bullet per session and kind; ticks in Study-Plan.md; additive notes for concepts learned;
+              new rows at —; concepts outside the plan under Off-plan (Covered in an open topic)
+          - step: 4
+            action: write
+            target: "learning/anchors.md"
+            description: >
+              learning.py anchor freeze, add, seen or alias per concept; the first anchor wins. After revision, dispatch
+              the learning-style agent once with Mode drift and show what it finds
+          - step: 5
+            action: write
+            target: "learning/{slug}/Progress.md"
+            description: >
+              learning.py rate --topic {slug} --apply; offer to match older quiz questions to new concepts, and
+              3 to 5 new quiz questions on the day's concepts
+          - step: 6
             action: confirm
             description: "Ask before closing a finished module (✓) or marking the topic done"
-          - step: 6
+          - step: 7
             action: report
-            description: "Report objectives ticked, notes written, new concepts, and every file touched"
+            description: "Report objectives ticked, notes, off-plan concepts, anchors, and every file touched"
     rules:
-      # start mode (formerly start-learning)
       - "Nothing is written before the draft is confirmed"
       - "A course-sourced plan mirrors the material — never add modules or objectives it does not contain"
       - "A drafted plan cites every source with its URL and the date accessed"
-      - "Every concept starts at —; only learning (save mode) and confirmed quizzes change confidence"
       - "Projects are linked by name only; project-management/ is never written from here"
-      # continue mode (formerly continue-learning)
-      - "A confidence rating changes only after the user confirms the quiz result"
-      - "Never quiz a concept without a note"
-      - "Shaky concepts come before new material unless the user says skip review"
-      - "At most 3 concepts are quizzed per session"
-      - "Concept notes are written by learning (save mode); exercises are written here"
-      - "Never tick an objective here — that is learning (save mode)'s job"
-      # save mode (formerly save-learning)
+      - "The topic's brief is shown once per session, on the first learning action"
+      - "New concepts start at —; ratings come only from Quiz Player results through learning.py rate, never by hand"
+      - "No session opens or closes with a quiz"
+      - "The first anchor wins: revision never uses a fresh example, and an anchor is replaced only on the user's word"
+      - "The user's word on length beats the style guide"
+      - "ChatGPT is only read, never written to, and never receives anything from memory beyond dates and chat ids"
       - "Objectives are ticked only on the user's confirmation"
-      - "New concepts enter at shaky; existing ratings are never changed here"
       - "A Progress row is added only together with its note"
       - "Notes are additive; the log is append-only"
       - "Closing a module or finishing a topic is always asked"
+      - "learn, revise and quick-fire count only as commands; editing requests and ordinary talk stay out"
       - "Bare 'save' belongs to save-memory"
     level_history:
       1: "Merged on 2026-11-28 from start-learning, continue-learning, save-learning; protocols unchanged as modes"
+      2: "One topic over many sessions: six-line brief, deep dives and quick-fire revision in one checked style, shared anchors, ChatGPT chats, off-plan learning, open topics, ratings from the Quiz Player; quizzes and exercises moved out"
 
   # ---------------------------------------------------------------------------
   quiz:

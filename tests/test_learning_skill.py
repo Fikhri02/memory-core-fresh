@@ -1,12 +1,29 @@
 """The learning skill's files must agree with each other, with the spec and with the agent. Stdlib only (the spec check needs PyYAML)."""
 
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "plugins/violet-skills/skills/learning"
 AGENT = ROOT / "plugins/violet-skills/agents/learning-style.md"
+
+
+try:
+    import yaml  # noqa: F401
+    sys.path.insert(0, str(ROOT / "adapters"))
+    import spec_loader
+except ImportError:
+    spec_loader = None
+
+MODES = ["start", "continue", "learn", "revise", "log-chatgpt", "save"]
+
+
+def spec_entry(name: str) -> dict:
+    """The framework repo ships the template; an installed memory has its own rendered spec."""
+    path = next(p for p in (ROOT / "memory-core.yaml", ROOT / "memory-core-template.yaml") if p.is_file())
+    return spec_loader.load_spec(path).skills[name].raw
 
 
 def read(path: Path) -> str:
@@ -40,6 +57,55 @@ class Teaching(unittest.TestCase):
     def test_no_mermaid(self):
         for path in [AGENT, *SKILL.rglob("*.md")]:
             self.assertNotIn("```mermaid", read(path), path.name)
+
+
+class Wiring(unittest.TestCase):
+    def test_router_names_every_mode_and_nothing_else(self):
+        named = re.findall(r"(?m)^\| `([a-z-]+)` \|.*`modes/([a-z-]+)\.md` \|$", read(SKILL / "SKILL.md"))
+        self.assertEqual([(m, m) for m in MODES], named)
+        self.assertEqual(sorted(MODES), sorted(p.stem for p in (SKILL / "modes").glob("*.md")))
+
+    def test_level_two_everywhere(self):
+        self.assertIn("\n- **Lv.2** —", read(SKILL / "SKILL.md"))
+
+    @unittest.skipUnless(spec_loader, "PyYAML is not installed")
+    def test_spec_matches_the_skill(self):
+        entry = spec_entry("learning")
+        self.assertEqual(MODES, list(entry["commands"]))
+        self.assertEqual(2, entry["level"])
+        self.assertIn(2, entry["level_history"])
+        explicit = entry["triggers"]["explicit"]
+        for command in entry["commands"].values():
+            for trigger in command["triggers"]:
+                self.assertIn(trigger, explicit)
+
+    def test_description_says_what_is_not_learning(self):
+        front = read(SKILL / "SKILL.md").split("---")[1]
+        for phrase in ("log chatgpt", "quick-fire", "revise this doc", "I want to learn why this fails", "Bare 'save'"):
+            self.assertIn(phrase, front)
+
+    def test_commands_in_the_modes_exist(self):
+        sys.path.insert(0, str(ROOT / "mcp-spike"))
+        import learning
+        usage = learning.__doc__
+        text = "\n".join(read(p) for p in SKILL.rglob("*.md"))
+        for group, verb in set(re.findall(r"learning\.py (anchor|chatgpt) ([a-z]+)", text)):
+            self.assertIn(f"learning.py {group} {verb}", usage)
+        for flag in set(re.findall(r"(?:learning|quiz_check)\.py[^`\n]*?(--[a-z]+)", text)):
+            source = read(ROOT / "mcp-spike/learning.py") + read(ROOT / "mcp-spike/quiz_check.py")
+            self.assertIn(f'"{flag}"', source, flag)
+
+    def test_old_rules_are_gone(self):
+        texts = {p.name: read(p) for p in [*SKILL.rglob("*.md"), ROOT / "learning/README.md"]}
+        texts["save-project-management"] = read(ROOT / "plugins/violet-skills/skills/save-project-management/modes/save.md")
+        for spec in ("memory-core.yaml", "memory-core-template.yaml"):
+            if (ROOT / spec).is_file():
+                block = re.search(r"(?ms)^  learning:\n.*?(?=^  [a-z-]+:\n)", read(ROOT / spec))[0]
+                texts[spec] = block
+                texts[f"{spec} 5a"] = read(ROOT / spec).split('step: "5a"', 1)[1][:900]
+        for name, text in texts.items():
+            for gone in ("Exercises/", "confirmed quiz", "enters at", "enter at `shaky`", "at shaky", "moves to shaky", "set it to `shaky`"):
+                self.assertNotIn(gone, text, name)
 
 
 if __name__ == "__main__":
