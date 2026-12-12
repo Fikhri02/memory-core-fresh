@@ -21,8 +21,14 @@ class LearningTemplate(unittest.TestCase):
         self.assertEqual(
             ["general.md", "study-plan.md", "progress.md", "projects.md"], named
         )
-        for name in named + ["note.md", "exercise.md"]:
+        for name in named + ["note.md", "anchors.md", "chatgpt-log.md"]:
             self.assertTrue((TEMPLATE / name).is_file(), name)
+
+    def test_topics_hold_notes_only_and_no_exercises(self):
+        structure = (TEMPLATE / "structure.yaml").read_text(encoding="utf-8")
+        folders = structure.split("folders:", 1)[1].split("files:", 1)[0]
+        self.assertEqual(["Notes"], re.findall(r"^\s+- (\S+)\s*$", folders, re.M))
+        self.assertFalse((TEMPLATE / "exercise.md").exists())
 
     def test_progress_template_has_the_exact_header(self):
         self.assertIn(HEADER, (TEMPLATE / "progress.md").read_text(encoding="utf-8"))

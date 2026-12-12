@@ -10,4 +10,8 @@
 
 ## Check yourself
 
-- {A question the quiz can ask, with the answer findable above}
+- {A question whose answer can be found above}
+
+## Anchor
+
+see learning/anchors.md § {concept-id}
