@@ -1,0 +1,6 @@
+# Names that must never reach a page, a note or a quiz that goes live: project slugs, ecosystem
+# slugs and patterns such as "acme*". quiz_check.py and publish_page.py refuse everything while
+# this file is missing, so keep it even when the lists are empty.
+projects: []
+ecosystems: []
+patterns: []

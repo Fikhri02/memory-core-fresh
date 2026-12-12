@@ -31,6 +31,7 @@ GITIGNORE_LINES = ["/device/", "/.superpowers/", "/outputs/", "/.venv/", "__pyca
                    "/.claude/settings.json", "/.claude/settings.local.json"]
 MACHINE_ONLY = ("device", ".superpowers", "outputs", ".venv", "migrations/in")
 SPEC_CORE = ("main", "context", "design", "career", "learning", "brainstorming", "project-plans", "notes",
+             "journal", "knowledge", "pages", "quiz", "practice",
              "delegate-task", "docs", "devices", "plugins", "adapters", "mcp-spike", "tests", "_templates",
              ".memory-core")
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"

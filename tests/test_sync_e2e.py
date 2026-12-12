@@ -363,6 +363,43 @@ class FinalReviewFixes(TwoLaptops):
         self.assertEqual("merged", sg.cmd_pull(self.b)["status"])
         self.assertTrue((self.b / "learning/rust/topic.md").is_file())
 
+    def test_journal_knowledge_and_pages_reach_the_other_laptop(self):
+        self.settle(self.a)
+        paths = ["journal/daily/2026/2026-11-20.md", "knowledge/oop/solid.md",
+                 "pages/demo/index.html", "pages/demo/page.yaml"]
+        for p in paths:
+            write(self.a, p, "x\n")
+        self.assertEqual("pushed", sg.cmd_save(self.a, "save journal")["status"])
+        for p in paths:
+            self.assertIn(p, tree(self.bare))
+        self.assertEqual("merged", sg.cmd_pull(self.b)["status"])
+        for p in paths:
+            self.assertTrue((self.b / p).is_file(), p)
+
+    def test_quiz_files_and_results_reach_the_other_laptop(self):
+        self.settle(self.a)
+        paths = ["quiz/daily/2026-11-22.json", "quiz/topics/solid.json", "quiz/results/daily-2026-11-22/2026-11-22T09-00-00Z.json"]
+        for p in paths:
+            write(self.a, p, "{}\n")
+        self.assertEqual("pushed", sg.cmd_save(self.a, "save quiz")["status"])
+        for p in paths:
+            self.assertIn(p, tree(self.bare))
+        self.assertEqual("merged", sg.cmd_pull(self.b)["status"])
+        for p in paths:
+            self.assertTrue((self.b / p).is_file(), p)
+
+    def test_practice_logs_and_answer_notes_reach_the_other_laptop(self):
+        self.settle(self.a)
+        paths = ["practice/log/2026-11-23-lru-cache.json", "practice/README.md", "knowledge/practice/2026-11-23-lru-cache.md"]
+        for p in paths:
+            write(self.a, p, "{}\n")
+        self.assertEqual("pushed", sg.cmd_save(self.a, "save practice")["status"])
+        for p in paths:
+            self.assertIn(p, tree(self.bare))
+        self.assertEqual("merged", sg.cmd_pull(self.b)["status"])
+        for p in paths:
+            self.assertTrue((self.b / p).is_file(), p)
+
     def test_i3_project_folders_named_like_machine_dirs_still_sync(self):
         self.settle(self.a)
         write(self.a, "project-management/alpha/Features/Device/Development/pairing.md", "# Pairing\n")
