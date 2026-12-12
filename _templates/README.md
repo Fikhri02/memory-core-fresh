@@ -14,6 +14,7 @@ re-running it always starts from a clean source. That is what makes `--reset` sa
 |--------|-------------|------------|
 | `main/*.md` (5 files) | `main/` | `step_write_memory_files` |
 | `USER-GUIDE.md` | `USER-GUIDE.md` (repo root) | same step — root-level `*.md` are rendered too |
+| `context/40-personal.md` | `context/40-personal.md` | not setup: a skill copies it the first time it needs one of your own values (a path, an address) |
 
 The spec is handled separately: `memory-core-template.yaml` sits at the repo root, not here, and
 renders to `memory-core.yaml`.

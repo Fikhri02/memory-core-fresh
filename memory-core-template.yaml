@@ -1521,6 +1521,112 @@ skills:
     level_history:
       1: "Merged on 2026-11-28 from start-learning, continue-learning, save-learning; protocols unchanged as modes"
 
+  # ---------------------------------------------------------------------------
+  quiz:
+    description: >
+      Use when user says 'quiz on [note or topic]', 'make a quiz', 'today's quiz', 'daily quiz',
+      'quiz my stories', 'how did I do', or 'quiz report'. Writes quiz/v1 files for the Quiz Player
+      (quiz/topics/, quiz/daily/) from the knowledge notes, mixing the question formats per
+      question, builds daily sets that bring missed and confidently-wrong questions back, and
+      reports results from quiz/results/. Never edits a used question and never writes results.
+    tier: on_demand
+    level: 2
+    triggers:
+      explicit: ["quiz on", "make a quiz", "today's quiz", "daily quiz", "quiz my stories", "how did I do", "quiz report"]
+      passive: null
+    activation_message: "_(quiz activates)_"
+    protocol:
+      - step: 1
+        action: write
+        target: quiz/topics/{slug}.json
+        description: >
+          Topic quiz: 8–15 questions from the note(s), the format chosen per question (recognise,
+          recall, apply, one scenario), global ids never reused, a teaching 'why' and the source note
+          on every question, wrong options the same length as the right one, examples from the user's
+          own projects first
+        condition: if_topic
+      - step: 2
+        action: write
+        target: quiz/daily/{date}.json
+        description: >
+          Daily quiz: about 60 questions, three quarters auto-checked. Reviews from quiz/results/**
+          first, copied word for word with their ids (wrong, again or hard, scenario under 70% → next
+          day; good 3 days; easy 7; right twice 14), then new questions for the day's topics: the
+          dated reading list in context/40-personal.md while it runs, else what the user names or the
+          notes they read most recently
+        condition: if_daily
+      - step: 3
+        action: write
+        target: quiz/topics/stories-{context}.json
+        description: "Story quiz: recall + scenario per story, rubric of STAR points; tagged confidential"
+        condition: if_stories
+      - step: 4
+        action: validate
+        description: >
+          python3 mcp-spike/quiz_check.py validate {relpath} until ok, then report
+          {quiz-url}/play/{relpath}. quiz-url comes from context/40-personal.md; ask for it once and
+          record it there when it is missing
+      - step: 5
+        action: report
+        description: "How did I do: score by topic and format, confident mistakes, repeated misses, notes to reread"
+        condition: if_report
+    output_rules:
+      - never_edit_used_questions: true
+      - never_write_results: true
+      - confidential_only_when_tagged: true
+    level_history:
+      1: "Base: topic, daily (spaced reviews from results), story and report modes for the Quiz Player; per-question format choice; global stable question ids; checker before every report"
+      2: "Daily sets of about 60, three quarters auto-checked; an auto attempt never counts left-out self-graded questions as misses"
+
+  # ---------------------------------------------------------------------------
+  practice:
+    description: >
+      Use when user says 'today's practice', 'daily practice', 'practice exercises', 'new practice
+      project', 'next practice project', 'practice report' or 'how is my practice going'. Writes
+      runnable C# exercises for the practice repo ({practice-repo}): two ~25-minute interview
+      exercises a day and a weekly 5-step project, each with starter code, visible xUnit tests, a
+      hidden reference answer and a model-answer note in knowledge/practice/; adds a rubric question
+      per exercise to the daily quiz; reports progress from practice/log/ and quiz/results/.
+    tier: on_demand
+    level: 1
+    triggers:
+      explicit: ["today's practice", "daily practice", "practice exercises", "new practice project", "next practice project", "practice report", "how is my practice going"]
+      passive: null
+    activation_message: "_(practice activates)_"
+    protocol:
+      - step: 1
+        action: write
+        target: "{practice-repo}/exercises/interview/{date}-{slug}/"
+        description: >
+          Two interview exercises (25 min): brief, starter, visible xUnit tests, hidden answer/,
+          .starter/ copy; topics from the dated reading list in context/40-personal.md while it runs,
+          then weighted by misses; verified with ./practice verify. practice-repo comes from
+          context/40-personal.md; ask for it once and record it there when it is missing
+        condition: if_today
+      - step: 2
+        action: write
+        target: "{practice-repo}/exercises/projects/{year}-w{week}-{slug}/"
+        description: "Weekly project: 5 steps written up front, steps 2–5 staged in .locked/, cumulative answers; verified"
+        condition: if_project
+      - step: 3
+        action: write
+        target: knowledge/practice/{id}.md
+        description: "Model-answer note per exercise or project step (approach, why, trade-offs, edge cases, SENIOR callout)"
+      - step: 4
+        action: write
+        target: quiz/daily/{date}.json
+        description: "One rubric scenario per exercise (id practice-<id>-01), only into an unplayed quiz; validated with quiz_check"
+      - step: 5
+        action: report
+        description: "Practice report from practice/log/ and quiz/results/: time vs box, reveals, misses → variants in 2–3 days"
+        condition: if_report
+    output_rules:
+      - never_change_started_exercise: true
+      - never_write_logs_or_results: true
+      - verify_before_reporting: true
+    level_history:
+      1: "Base: daily interview exercises and weekly 5-step projects in the practice repo, model answers as notes, rubric questions in the daily quiz, misses bring variants back"
+
 
 
   # ---------------------------------------------------------------------------

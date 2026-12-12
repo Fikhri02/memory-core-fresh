@@ -36,6 +36,8 @@ ONLY = {
     "knowledge/": set(),
     "pages/": set(),
     "practice/": set(),
+    "context/": {"context/README.md", "context/10-git-rules.md", "context/20-working-preferences.md",
+                 "context/30-design.md"},
 }
 LAYERS = ("general.md", "website.md", "web-app.md", "mobile.md")
 

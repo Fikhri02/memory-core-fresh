@@ -25,7 +25,7 @@ Then open this folder in Claude Code and type your companion's name.
 
 ## What You Get
 
-### 23 skills
+### 25 skills
 
 | Skill | Trigger | What it does |
 |-------|---------|--------------|
@@ -43,6 +43,8 @@ Then open this folder in Claude Code and type your companion's name.
 | `manage-ecosystem` | `"new ecosystem"`, `"list ecosystems"` | Maps which projects belong together and which domains span several of them |
 | `package` | `"export [name]"`, `"package feature [X]"`, `"import [name]"`, `"migration log"` | Export a project, ecosystem, feature or the profile into one labelled file, and import one safely; never overwrites local edits |
 | `learning` | `"start learning [topic]"`, `"continue learning [topic]"`, `"save learning"` | Learning topics in three modes: start (goal, plan, concept table), continue (shaky concepts first, then the next objective), save (ticks, concept notes, log) |
+| `quiz` | `"quiz on [topic]"`, `"today's quiz"`, `"quiz report"` | Writes quiz files for the Quiz Player from your notes, brings missed questions back, and reports results. The player is a separate local app |
+| `practice` | `"today's practice"`, `"new practice project"`, `"practice report"` | Writes runnable C# exercises with tests and model answers into your practice repo |
 | `career` | `"career profile"`, `"find jobs"`, `"tailor cv for [job]"`, `"save career"` | Sourced profile, scored job search, profile-only CV tailoring, application tracker and timeline |
 | `forge-skill` | `"create skill"`, `"level up"` | Proposes new skills from repeated patterns — you approve, it never self-writes |
 | `log-debugging` | `"log debugging"`, `"debug log"` | Records a debugging session — symptom, root cause, dead ends — as a searchable file under `debugging/` |
@@ -75,8 +77,9 @@ memory-core/
   AGENTS.md                   Codex entry point (generated)
 
   adapters/                   spec -> platform prompt generators
-  plugins/violet-skills/      23 SKILL.md files — hand-written, canonical for Claude Code
+  plugins/violet-skills/      25 SKILL.md files — hand-written, canonical for Claude Code
   _templates/main/            placeholder memory files, rendered into main/ by setup
+  _templates/context/         40-personal.md, copied into context/ the first time a skill needs it
 
   context/                    always-on memory modules — the folder IS the registry
     README.md                 the convention
@@ -104,6 +107,9 @@ memory-core/
   delegate-task/Timeline/     delegated task files by year/date
   notes/                      investigation and analysis notes
   learning/                   study topics: plan, concept notes, progress, exercises
+  knowledge/                  your own notes by subject, with the model answers from practice
+  quiz/                       quiz files and the answers the Quiz Player saves
+  practice/                   exercise logs written by the practice repo's script
   career/                     profile, job files, tracker, search runs, timeline
   design/                     design taste by layer, ranked palette and type libraries, seed journal
   devices/                    sync registry — one file per device: follows, plugins, MCP servers
