@@ -123,8 +123,9 @@ class Digest(unittest.TestCase):
 
     def test_marked_names_stay_readable(self):
         mark = lambda kind, body: f"\ue200{kind}\ue202{body}\ue201"
-        out = self.strip(f"A **{mark('entity', '["software","RabbitMQ","a broker"]')}** queue{mark('filecite', 'turn0file1')}, "
-                         f"{mark('entity', 'broken')} and {mark('newkind', 'x')}.")
+        named = mark("entity", '["software","RabbitMQ","a broker"]')
+        out = self.strip(f"A **{named}** queue" + mark("filecite", "turn0file1") + ", " + mark("entity", "broken")
+                         + " and " + mark("newkind", "x") + ".")
         self.assertEqual("A **RabbitMQ** queue, [entity] and [newkind].", out)
 
     def parts(self, *parts, role="assistant", **message_fields):
