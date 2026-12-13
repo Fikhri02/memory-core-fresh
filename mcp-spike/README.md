@@ -14,6 +14,9 @@ skills simpler — and can it run with no dependency beyond the stdlib?
 `adapters/context_modules.py`, so there is no second implementation of the parsing rules.
 `health.py` holds the drift checks.
 
+Other scripts in this folder are run by skills, not by the server: `quiz_check.py` validates quiz
+files, and `publish_page.py` validates local pages and reads the confidential list both share.
+
 ```
 context_load(session_type?, project_loaded?)
   -> { report, loaded[], deferred[], warnings[] }

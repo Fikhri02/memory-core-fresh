@@ -31,6 +31,13 @@ ONLY = {
     "device/": set(),
     "brain/": {"brain/README.md"},
     "debugging/": {"debugging/README.md"},
+    "journal/": {"journal/engineering/README.md", "journal/confidential.yaml"},
+    "quiz/": {"quiz/README.md"},
+    "knowledge/": set(),
+    "pages/": set(),
+    "practice/": set(),
+    "context/": {"context/README.md", "context/10-git-rules.md", "context/20-working-preferences.md",
+                 "context/30-design.md"},
 }
 LAYERS = ("general.md", "website.md", "web-app.md", "mobile.md")
 
