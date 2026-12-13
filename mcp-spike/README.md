@@ -15,7 +15,9 @@ skills simpler — and can it run with no dependency beyond the stdlib?
 `health.py` holds the drift checks.
 
 Other scripts in this folder are run by skills, not by the server: `quiz_check.py` validates quiz
-files, and `publish_page.py` validates local pages and reads the confidential list both share.
+files, `publish_page.py` validates local pages and reads the confidential list both share, and
+`learning.py` prints a learning topic's brief, turns quiz answers into ratings (`quiz_concepts.py`), and
+keeps the anchors (`learning_anchors.py`) and the ChatGPT log.
 
 ```
 context_load(session_type?, project_loaded?)

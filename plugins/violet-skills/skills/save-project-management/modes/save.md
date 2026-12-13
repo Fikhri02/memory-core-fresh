@@ -125,11 +125,10 @@ _Only when `learning/` exists._
 - [ ] If any topic links it and Step 4 produced durable bullets, ask once: "Add any of these
       findings to {topic} notes?" and list the durable bullets, numbered
 - [ ] For each one the user picks: write or update `learning/{topic}/Notes/{concept}.md` from
-      `learning/_template/note.md` (additive). Then, in `Progress.md`: if the concept's row is at
-      `—` (planned, not yet studied), set it to `shaky` with today's date; if it has no row, add
-      `| {concept} | {current module} | shaky | {today} | Notes/{concept}.md |`, where the current
-      module is the first `## M…` heading in `Study-Plan.md` without ` ✓`. Never change a row that
-      is already rated
+      `learning/_template/note.md` (additive). If the concept has no row in `Progress.md`, add
+      `| {concept} | off-plan | — | — | Notes/{concept}.md |`, and the line
+      `- {today} · here · {concept} — from {project}` under `## Off-plan` in `Study-Plan.md` (`## Covered`
+      in an open topic). Never set or change a rating: those come only from quiz results
 - [ ] **Never copy automatically** — a topic note is study material, and the user decides what
       belongs there. Report the notes written in Step 7
 

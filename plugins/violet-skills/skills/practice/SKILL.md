@@ -67,7 +67,7 @@ so and stop. Bash PATH may need `/opt/homebrew/bin:/usr/local/bin:/usr/local/sha
 - [ ] **Step 1**: Pick two topics. While the user has a dated reading list in their context (`context/40-personal.md`), its topics (minimal API
       + validation, DI lifetimes, async/concurrency, EF Core queries and paging, a resilient HTTP call,
       a cache, LINQ transforms, fixing a bug in given code, refactoring to a pattern). After it ends: rotate,
-      weighted by **misses** (Step 6 of report). A due variant (a miss 2–3 days ago) takes one slot.
+      weighted by **misses** (Step 3 of report). A due variant (a miss 2–3 days ago) takes one slot.
       Never repeat an exercise already in `exercises/`. The slug (the id without its date) must be unique
       across `exercises/`: a variant gets its own slug (`lru-cache-2`, `retry-circuit-breaker`)
 - [ ] **Step 2**: Write both exercises in the shape above. Context from the user's own non-confidential projects (the ones named in
@@ -83,7 +83,8 @@ so and stop. Bash PATH may need `/opt/homebrew/bin:/usr/local/bin:/usr/local/sha
       next day's: id `practice-<exercise id>-01` (project: `practice-<id>-step-<n>-01`), prompt
       "Practice: <title> — after `./practice check`, tick what you did", rubric 4–6 points always
       including "All tests pass" and "Finished inside the time box", `source` = the note slug,
-      `why` pointing at the note. Validate with `python3 mcp-spike/quiz_check.py validate <file>`
+      `why` pointing at the note. When an `active` learning topic has a concept the exercise practises, add
+      `concept` with its id (the Concept column of `learning/*/Progress.md`); otherwise leave it out. Validate with `python3 mcp-spike/quiz_check.py validate <file>` and fix the id on any concept warning
 - [ ] **Step 6**: Report `./practice today --date <date>` output and the quiz link
 
 ### project
@@ -119,5 +120,7 @@ so and stop. Bash PATH may need `/opt/homebrew/bin:/usr/local/bin:/usr/local/sha
 
 ## Level History
 
+- **Lv.2** — A rubric question names the learning concept it practises, so its answer counts toward that
+  concept's rating
 - **Lv.1** — Base: daily interview exercises and weekly 5-step projects in the practice repo, model
   answers as journal notes, rubric questions in the daily quiz, misses bring variants back

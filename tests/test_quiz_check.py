@@ -1,5 +1,7 @@
 """Tests for mcp-spike/quiz_check.py — the quiz/v1 file checker. Stdlib only."""
 
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -66,7 +68,7 @@ class Fixture(unittest.TestCase):
 class Valid(Fixture):
     def test_valid_quiz_with_every_format_passes(self):
         r = self.check(quiz([q(f) for f in Q]))
-        self.assertEqual({"ok": True, "errors": []}, r)
+        self.assertEqual({"ok": True, "errors": [], "warnings": []}, r)
 
 
 class RequiredFields(Fixture):
@@ -156,7 +158,44 @@ class ShippedConfidentialList(Fixture):
     def test_the_list_in_this_repo_is_readable(self):
         shipped = Path(__file__).resolve().parents[1] / "journal" / "confidential.yaml"
         self.write("journal/confidential.yaml", shipped.read_text())
-        self.assertEqual({"ok": True, "errors": []}, self.check(quiz([q("mcq")])))
+        self.assertEqual({"ok": True, "errors": [], "warnings": []}, self.check(quiz([q("mcq")])))
+
+
+class Concepts(Fixture):
+    def test_unknown_concept_warns(self):
+        self.write("learning/anchors.md", "## liskov\n- **Aliases**: lsp\n- **Hook**: h\n")
+        r = self.check(quiz([q("mcq", concept="lsp"), q("recall", concept="ghost")]))
+        self.assertTrue(r["ok"])
+        self.assertEqual(["t-recall: concept 'ghost' is not an anchor or a concept in any topic"], r["warnings"])
+
+    def test_map_file_is_not_a_quiz(self):
+        self.write("quiz/concept-map.json", json.dumps({"confirmed": {"t-mcq": "x"}, "proposed": {}}))
+        self.assertEqual({"ok": True, "errors": [], "warnings": []}, self.check(quiz([q("mcq")])))
+
+    def test_every_result_has_warnings(self):
+        self.assertEqual([], qc.validate_quiz(self.root, "quiz/topics/missing.json")["warnings"])
+
+
+class CommandLine(Fixture):
+    def run_cli(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = qc.main(["quiz_check.py", *args], root=self.root)
+        return code, out.getvalue()
+
+    def test_concepts_and_map(self):
+        self.write("learning/anchors.md", "## t\n- **Hook**: h\n")
+        self.write("quiz/topics/t.json", json.dumps(quiz([q("mcq", "t-mcq-01", source="t")])))
+        self.assertEqual((0, {}), (lambda r: (r[0], json.loads(r[1])))(self.run_cli("concepts")))
+        code, out = self.run_cli("map-concepts", "--propose")
+        self.assertEqual((0, {"t-mcq-01": "t"}), (code, json.loads(out)["proposed"]))
+        self.assertEqual((0, {"confirmed": 1}), (lambda r: (r[0], json.loads(r[1])))(self.run_cli("map-concepts", "--confirm")))
+
+    def test_bad_usage_and_bad_map(self):
+        self.assertEqual(2, self.run_cli("map-concepts")[0])
+        self.assertEqual(2, self.run_cli()[0])
+        self.write("quiz/concept-map.json", "{ broken")
+        self.assertEqual((1, "quiz/concept-map.json is unreadable; fix it by hand\n"), self.run_cli("concepts"))
 
 
 class ReviewFixes(Fixture):

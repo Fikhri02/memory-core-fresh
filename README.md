@@ -42,7 +42,7 @@ Then open this folder in Claude Code and type your companion's name.
 | `delegate-task` | `"delegate task"` | Writes a dated task file for another agent to pick up |
 | `manage-ecosystem` | `"new ecosystem"`, `"list ecosystems"` | Maps which projects belong together and which domains span several of them |
 | `package` | `"export [name]"`, `"package feature [X]"`, `"import [name]"`, `"migration log"` | Export a project, ecosystem, feature or the profile into one labelled file, and import one safely; never overwrites local edits |
-| `learning` | `"start learning [topic]"`, `"continue learning [topic]"`, `"save learning"` | Learning topics in three modes: start (goal, plan, concept table), continue (shaky concepts first, then the next objective), save (ticks, concept notes, log) |
+| `learning` | `"learn [subject]"`, `"revise [concept]"`, `"continue learning [topic]"`, `"log chatgpt"`, `"save learning"` | One topic over many sessions: a six-line brief, deep dives and quick-fire revision in your style, the same examples every time, ChatGPT chats filed into the same topics, ratings from your quiz answers. Start one with `"start learning [topic]"` |
 | `quiz` | `"quiz on [topic]"`, `"today's quiz"`, `"quiz report"` | Writes quiz files for the Quiz Player from your notes, brings missed questions back, and reports results. The player is a separate local app |
 | `practice` | `"today's practice"`, `"new practice project"`, `"practice report"` | Writes runnable C# exercises with tests and model answers into your practice repo |
 | `career` | `"career profile"`, `"find jobs"`, `"tailor cv for [job]"`, `"save career"` | Sourced profile, scored job search, profile-only CV tailoring, application tracker and timeline |
@@ -106,7 +106,7 @@ memory-core/
   brain/                      theoretical topic files by domain — builds nothing
   delegate-task/Timeline/     delegated task files by year/date
   notes/                      investigation and analysis notes
-  learning/                   study topics: plan, concept notes, progress, exercises
+  learning/                   study topics: plan, concept notes, progress and log; shared anchors and ChatGPT log
   knowledge/                  your own notes by subject, with the model answers from practice
   quiz/                       quiz files and the answers the Quiz Player saves
   practice/                   exercise logs written by the practice repo's script
